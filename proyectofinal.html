@@ -1,0 +1,4688 @@
+<!DOCTYPE html>
+
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sistema de gestión de proyectos y tareas diarias para el equipo técnico de CCTV">
+    <title>Equipo Técnico CCTV - Sistema de Gestión</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --secondary: #8b5cf6;
+            --accent: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --light: #f8fafc;
+            --dark: #0f172a;
+            --gray: #64748b;
+            --light-gray: #e2e8f0;
+            --white: #ffffff;
+            --shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            --shadow-hover: 0 15px 35px rgba(0, 0, 0, 0.15);
+            --radius: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            transition: var(--transition);
+            font-size: 16px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        body.dark-mode {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        }
+        
+        body.login-mode {
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .login-container {
+            width: 100%;
+            max-width: 400px;
+            padding: 40px;
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .dark-mode .login-container {
+            background: var(--light);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .login-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .dark-mode .login-header h1 {
+            color: var(--primary-light);
+        }
+        
+        .login-header p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--primary);
+        }
+        
+        .dark-mode .form-group label {
+            color: var(--primary-light);
+        }
+        
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--light-gray);
+            border-radius: 8px;
+            font-size: 1rem;
+            background: var(--white);
+            color: var(--dark);
+            transition: var(--transition);
+        }
+        
+        .dark-mode .form-group input, 
+        .dark-mode .form-group select, 
+        .dark-mode .form-group textarea {
+            background: var(--light);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--dark);
+        }
+        
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+        
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: 20px;
+        }
+        
+        .btn-login:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+        }
+        
+        .login-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .remember-me input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+        }
+        
+        .forgot-password {
+            color: var(--primary-light);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+        
+        .forgot-password:hover {
+            color: var(--primary);
+            text-decoration: underline;
+        }
+        
+        .login-divider {
+            text-align: center;
+            margin: 20px 0;
+            position: relative;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        .login-divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: var(--light-gray);
+        }
+        
+        .login-divider span {
+            background: var(--white);
+            padding: 0 10px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .dark-mode .login-divider span {
+            background: var(--light);
+        }
+        
+        .demo-credentials {
+            background: var(--light-gray);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .dark-mode .demo-credentials {
+            background: var(--light);
+        }
+        
+        .demo-credentials h4 {
+            font-size: 0.9rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .dark-mode .demo-credentials h4 {
+            color: var(--primary-light);
+        }
+        
+        .demo-credentials ul {
+            list-style: none;
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+        
+        .demo-credentials li {
+            margin-bottom: 5px;
+            padding-left: 20px;
+            position: relative;
+        }
+        
+        .demo-credentials li::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+        }
+        
+        .error-message {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            display: none;
+        }
+        
+        .error-message.show {
+            display: block;
+        }
+        
+        .main-app {
+            display: none;
+            width: 100%;
+            flex: 1;
+        }
+        
+        .main-app.active {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 60px 0;
+            position: relative;
+            margin-bottom: 50px;
+            border-radius: var(--radius);
+            overflow: hidden;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            box-shadow: var(--shadow);
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0,0 L100,0 L100,100 Z" fill="rgba(255,255,255,0.05)"/></svg>');
+            background-size: cover;
+        }
+        
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--white);
+            position: relative;
+            letter-spacing: -0.5px;
+        }
+        
+        .subtitle {
+            font-size: 1.4rem;
+            font-weight: 400;
+            color: rgba(255, 255, 255, 0.9);
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+        }
+        
+        .divider {
+            height: 4px;
+            width: 80px;
+            background: var(--accent);
+            margin: 25px auto;
+            border-radius: 2px;
+        }
+        
+        .user-info {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 10px 20px;
+            border-radius: 30px;
+            color: white;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+        
+        .user-name {
+            font-weight: 500;
+        }
+        
+        .user-role {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+        
+        .user-menu {
+            position: relative;
+        }
+        
+        .user-menu-btn {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: var(--transition);
+            padding: 5px;
+            border-radius: 50%;
+        }
+        
+        .user-menu-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .user-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            width: 200px;
+            z-index: 1000;
+            display: none;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        
+        .dark-mode .user-dropdown {
+            background: var(--light);
+        }
+        
+        .user-dropdown.show {
+            display: block;
+        }
+        
+        .user-dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            color: var(--dark);
+            text-decoration: none;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+        
+        .dark-mode .user-dropdown-item {
+            color: var(--dark);
+        }
+        
+        .user-dropdown-item:hover {
+            background: var(--light-gray);
+        }
+        
+        .dark-mode .user-dropdown-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .logout-btn {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: var(--transition);
+            padding: 5px;
+            border-radius: 50%;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 30px;
+            gap: 15px;
+        }
+        
+        .theme-toggle {
+            background: var(--white);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: var(--shadow);
+            color: var(--primary);
+            font-weight: 500;
+            font-size: 15px;
+            transition: var(--transition);
+        }
+        
+        .theme-toggle:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+        
+        .dark-mode .theme-toggle {
+            background: var(--light);
+            color: var(--primary-light);
+        }
+        
+        .tabs-container {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 30px;
+            margin-bottom: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .dark-mode .tabs-container {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 40px;
+            border-bottom: 2px solid var(--light-gray);
+            padding-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .tab-button {
+            background: none;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 16px;
+            color: var(--gray);
+            transition: var(--transition);
+            position: relative;
+        }
+        
+        .tab-button:hover {
+            color: var(--primary);
+        }
+        
+        .tab-button.active {
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        .tab-button.active::after {
+            content: '';
+            position: absolute;
+            bottom: -22px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--primary);
+            border-radius: 3px 3px 0 0;
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+        }
+        
+        .project-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        .dark-mode .project-card {
+            background: var(--light);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .project-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-hover);
+        }
+        
+        .card-header {
+            padding: 30px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0) 100%);
+        }
+        
+        .card-icon {
+            font-size: 2.5rem;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .card-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .card-content {
+            padding: 30px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .card-content ul {
+            list-style-type: none;
+            margin-bottom: 25px;
+            flex-grow: 1;
+        }
+        
+        .card-content li {
+            margin-bottom: 15px;
+            padding-left: 35px;
+            position: relative;
+            line-height: 1.5;
+            color: var(--gray);
+        }
+        
+        .dark-mode .card-content li {
+            color: var(--gray);
+        }
+        
+        .card-content li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+            font-weight: bold;
+            font-size: 1.3rem;
+            top: -2px;
+        }
+        
+        .progress-container {
+            width: 100%;
+            background-color: var(--light-gray);
+            border-radius: 10px;
+            margin: 15px 0;
+            overflow: hidden;
+            height: 12px;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 1s ease-in-out;
+        }
+        
+        .progress-text {
+            text-align: right;
+            font-size: 0.9rem;
+            margin-top: 8px;
+            color: var(--gray);
+            font-weight: 500;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-top: 15px;
+        }
+        
+        .badge-progress {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--primary-light);
+        }
+        
+        .badge-complete {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--accent);
+        }
+        
+        .badge-pending {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+        
+        .card-footer {
+            padding: 20px 30px;
+            background: var(--light-gray);
+            font-style: italic;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        .dark-mode .card-footer {
+            background: var(--light);
+            color: var(--gray);
+        }
+        
+        .card-1 .card-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+        }
+        
+        .card-2 .card-header {
+            background: linear-gradient(135deg, var(--secondary) 0%, #a78bfa 100%);
+        }
+        
+        .card-3 .card-header {
+            background: linear-gradient(135deg, var(--accent) 0%, #34d399 100%);
+        }
+        
+        .card-4 .card-header {
+            background: linear-gradient(135deg, var(--danger) 0%, #f87171 100%);
+        }
+        
+        .cameras-section, .daily-tasks-section, .reports-section, .inventory-section {
+            margin-bottom: 50px;
+        }
+        
+        .cameras-header, .daily-tasks-header, .reports-header, .inventory-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .cameras-title, .daily-tasks-title, .reports-title, .inventory-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .dark-mode .cameras-title, 
+        .dark-mode .daily-tasks-title, 
+        .dark-mode .reports-title,
+        .dark-mode .inventory-title {
+            color: var(--primary-light);
+        }
+        
+        .table-controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+            font-size: 15px;
+            transition: var(--transition);
+        }
+        
+        .btn-add {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .btn-add:hover {
+            background: #0d9488;
+            transform: translateY(-2px);
+        }
+        
+        .btn-export {
+            background: var(--warning);
+            color: white;
+        }
+        
+        .btn-export:hover {
+            background: #d97706;
+            transform: translateY(-2px);
+        }
+        
+        .btn-save {
+            background: var(--primary-light);
+            color: white;
+        }
+        
+        .btn-save:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+        }
+
+        .btn-search {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-search:hover {
+            background: #1e3a8a;
+            transform: translateY(-2px);
+        }
+        
+        .btn-reset {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .btn-reset:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+        
+        .btn-toggle-view {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .btn-toggle-view:hover {
+            background: #7c3aed;
+            transform: translateY(-2px);
+        }
+        
+        .cameras-table-container, .daily-tasks-table-container, .reports-table-container, .inventory-table-container, .products-table-container {
+            overflow-x: auto;
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 25px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+        
+        .dark-mode .cameras-table-container, 
+        .dark-mode .daily-tasks-table-container,
+        .dark-mode .reports-table-container,
+        .dark-mode .inventory-table-container,
+        .dark-mode .products-table-container {
+            background: var(--light);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .cameras-table, .daily-tasks-table, .reports-table, .inventory-table, .products-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+        }
+        
+        .cameras-table th, .cameras-table td, 
+        .daily-tasks-table th, .daily-tasks-table td,
+        .reports-table th, .reports-table td,
+        .inventory-table th, .inventory-table td,
+        .products-table th, .products-table td {
+            padding: 15px 20px;
+            text-align: left;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .dark-mode .cameras-table th, 
+        .dark-mode .cameras-table td,
+        .dark-mode .daily-tasks-table th,
+        .dark-mode .daily-tasks-table td,
+        .dark-mode .reports-table th,
+        .dark-mode .reports-table td,
+        .dark-mode .inventory-table th,
+        .dark-mode .inventory-table td,
+        .dark-mode .products-table th,
+        .dark-mode .products-table td {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .cameras-table th, .daily-tasks-table th, .reports-table th, .inventory-table th, .products-table th {
+            background: var(--light-gray);
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .dark-mode .cameras-table th, 
+        .dark-mode .daily-tasks-table th,
+        .dark-mode .reports-table th,
+        .dark-mode .inventory-table th,
+        .dark-mode .products-table th {
+            background: var(--light);
+            color: var(--primary-light);
+        }
+        
+        .cameras-table tr:hover, 
+        .daily-tasks-table tr:hover,
+        .reports-table tr:hover,
+        .inventory-table tr:hover,
+        .products-table tr:hover {
+            background: rgba(59, 130, 246, 0.05);
+        }
+        
+        .dark-mode .cameras-table tr:hover, 
+        .dark-mode .daily-tasks-table tr:hover,
+        .dark-mode .reports-table tr:hover,
+        .dark-mode .inventory-table tr:hover,
+        .dark-mode .products-table tr:hover {
+            background: rgba(96, 165, 250, 0.1);
+        }
+        
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .status-complete {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--accent);
+        }
+        
+        .status-progress {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--primary-light);
+        }
+        
+        .status-pending {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+        
+        .status-entry {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--accent);
+        }
+        
+        .status-exit {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+        
+        .stock-low {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+        
+        .stock-out {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+        
+        .stock-ok {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--accent);
+        }
+        
+        .actions-cell {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+        
+        .btn-edit {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--primary-light);
+        }
+        
+        .btn-edit:hover {
+            background: var(--primary-light);
+            color: white;
+        }
+        
+        .btn-delete {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+        
+        .btn-delete:hover {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .btn-password {
+            background: rgba(139, 92, 246, 0.1);
+            color: var(--secondary);
+        }
+        
+        .btn-password:hover {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .kanban-board {
+            display: flex;
+            gap: 25px;
+            margin-top: 30px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+        
+        .kanban-column {
+            background: var(--light-gray);
+            border-radius: var(--radius);
+            padding: 20px;
+            min-width: 320px;
+            flex: 1;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .dark-mode .kanban-column {
+            background: var(--light);
+        }
+        
+        .kanban-column-header {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary);
+            text-align: center;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--primary);
+            margin-bottom: 15px;
+        }
+        
+        .dark-mode .kanban-column-header {
+            color: var(--primary-light);
+            border-bottom: 2px solid var(--primary-light);
+        }
+        
+        .task-card {
+            background: var(--white);
+            padding: 20px;
+            border-radius: var(--radius);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            cursor: grab;
+            transition: var(--transition);
+            position: relative;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        .dark-mode .task-card {
+            background: var(--light);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .task-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        .task-card:active {
+            cursor: grabbing;
+        }
+        
+        .task-id {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        
+        .task-title {
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+        
+        .task-description {
+            font-size: 0.95rem;
+            color: var(--gray);
+            line-height: 1.5;
+        }
+        
+        .task-meta {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 5px;
+            font-size: 0.85rem;
+            color: var(--gray);
+            margin: 10px 0;
+        }
+        
+        .task-meta span {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .task-comments {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--light-gray);
+        }
+        
+        .dark-mode .task-comments {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .task-comments h4 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--gray);
+            margin-bottom: 10px;
+        }
+        
+        .task-comments .comment-item {
+            padding: 8px 0;
+            font-size: 0.85rem;
+            color: var(--gray);
+            border-bottom: 1px dashed var(--light-gray);
+        }
+        
+        .task-comments .comment-item:last-child {
+            border-bottom: none;
+        }
+        
+        .task-comments .comment-date {
+            font-size: 0.75rem;
+            color: var(--gray);
+            margin-bottom: 3px;
+        }
+        
+        .droppable-area.drag-over {
+            background: rgba(59, 130, 246, 0.1);
+            border: 2px dashed var(--primary-light);
+        }
+        
+        .task-actions {
+            margin-top: 15px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+        
+        .task-actions button {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+        
+        .btn-move {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--primary-light);
+        }
+        
+        .btn-move:hover {
+            background: var(--primary-light);
+            color: white;
+        }
+        
+        .btn-edit-task {
+            background: rgba(139, 92, 246, 0.1);
+            color: var(--secondary);
+        }
+        
+        .btn-edit-task:hover {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .btn-comment-task {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--accent);
+        }
+        
+        .btn-comment-task:hover {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .btn-delete-task {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+        
+        .btn-delete-task:hover {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: var(--white);
+            width: 90%;
+            max-width: 550px;
+            border-radius: var(--radius);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            animation: modalFadeIn 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            z-index: 10001;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .dark-mode .modal-content {
+            background: var(--light);
+        }
+        
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            font-size: 1.6rem;
+            font-weight: 600;
+            position: relative;
+        }
+        
+        .modal-body {
+            padding: 35px;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 500;
+            color: var(--primary);
+        }
+        
+        .dark-mode .form-group label {
+            color: var(--primary-light);
+        }
+        
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid var(--light-gray);
+            border-radius: 10px;
+            font-size: 1rem;
+            background: var(--white);
+            color: var(--dark);
+            transition: var(--transition);
+        }
+        
+        .dark-mode .form-group input, 
+        .dark-mode .form-group textarea, 
+        .dark-mode .form-group select {
+            background: var(--light);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--dark);
+        }
+        
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+        
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .modal-footer {
+            padding: 25px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            border-top: 1px solid var(--light-gray);
+            background: var(--white);
+        }
+        
+        .dark-mode .modal-footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            background: var(--light);
+        }
+        
+        .btn-cancel {
+            background: var(--light-gray);
+            color: var(--gray);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+        
+        .btn-cancel:hover {
+            background: var(--gray);
+            color: white;
+        }
+        
+        .btn-submit {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+        
+        .btn-submit:hover {
+            background: #0d9488;
+            transform: translateY(-2px);
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            color: white;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: rotate(90deg);
+        }
+        
+        .dashboard-section {
+            padding: 20px 0;
+        }
+        
+        .dashboard-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 30px;
+        }
+        
+        .dark-mode .dashboard-title {
+            color: var(--primary-light);
+        }
+        
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            transition: var(--transition);
+        }
+        
+        .dark-mode .stat-card {
+            background: var(--light);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+        
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        
+        .stat-content h3 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 0;
+        }
+        
+        .dark-mode .stat-content h3 {
+            color: var(--primary-light);
+        }
+        
+        .stat-content p {
+            margin: 5px 0 0;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        .dashboard-charts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .chart-container {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        .dark-mode .chart-container {
+            background: var(--light);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .chart-container h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+        
+        .dark-mode .chart-container h3 {
+            color: var(--primary-light);
+        }
+        
+        .recent-comments {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        .dark-mode .recent-comments {
+            background: var(--light);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .recent-comments h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+        
+        .dark-mode .recent-comments h3 {
+            color: var(--primary-light);
+        }
+        
+        .comments-list {
+            list-style: none;
+        }
+        
+        .comment-item {
+            padding: 15px;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .dark-mode .comment-item {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .comment-item:last-child {
+            border-bottom: none;
+        }
+        
+        .comment-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .comment-task {
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .dark-mode .comment-task {
+            color: var(--primary-light);
+        }
+        
+        .comment-date {
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+        
+        .comment-text {
+            color: var(--gray);
+            line-height: 1.5;
+        }
+        
+        .users-section {
+            margin-bottom: 50px;
+        }
+        
+        .users-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .users-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .dark-mode .users-title {
+            color: var(--primary-light);
+        }
+        
+        .users-tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--light-gray);
+        }
+        
+        .users-tab-button {
+            background: none;
+            border: none;
+            padding: 12px 25px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 16px;
+            color: var(--gray);
+            transition: var(--transition);
+            position: relative;
+        }
+        
+        .users-tab-button:hover {
+            color: var(--primary);
+        }
+        
+        .users-tab-button.active {
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        .users-tab-button.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--primary);
+            border-radius: 3px 3px 0 0;
+        }
+        
+        .users-tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .users-tab-content.active {
+            display: block;
+        }
+        
+        .users-table-container, .groups-table-container {
+            overflow-x: auto;
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 25px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        .dark-mode .users-table-container, 
+        .dark-mode .groups-table-container {
+            background: var(--light);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .users-table, .groups-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+        }
+        
+        .users-table th, .users-table td, 
+        .groups-table th, .groups-table td {
+            padding: 15px 20px;
+            text-align: left;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .dark-mode .users-table th, 
+        .dark-mode .users-table td,
+        .dark-mode .groups-table th,
+        .dark-mode .groups-table td {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .users-table th, .groups-table th {
+            background: var(--light-gray);
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .dark-mode .users-table th, 
+        .dark-mode .groups-table th {
+            background: var(--light);
+            color: var(--primary-light);
+        }
+        
+        .users-table tr:hover, .groups-table tr:hover {
+            background: rgba(59, 130, 246, 0.05);
+        }
+        
+        .dark-mode .users-table tr:hover, 
+        .dark-mode .groups-table tr:hover {
+            background: rgba(96, 165, 250, 0.1);
+        }
+        
+        .role-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .role-admin {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+        
+        .role-technician {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--primary-light);
+        }
+        
+        .role-supervisor {
+            background: rgba(139, 92, 246, 0.1);
+            color: var(--secondary);
+        }
+        
+        .role-operator {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--accent);
+        }
+
+        .group-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--accent);
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+        
+        .report-filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .reports-search {
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+        }
+        
+        .dark-mode .report-filters {
+            background: var(--light);
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--accent);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 10002;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+        }
+        
+        .notification.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .notification.error {
+            background: var(--danger);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 40px;
+            margin-top: auto;
+            color: var(--gray);
+            font-size: 0.95rem;
+            opacity: 0.8;
+            background: rgba(255, 255, 255, 0.5);
+            border-top: 1px solid var(--light-gray);
+        }
+        
+        .dark-mode footer {
+            background: rgba(30, 41, 59, 0.5);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        @media (max-width: 768px) {
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                justify-content: center;
+            }
+            
+            .cameras-header, .daily-tasks-header, .reports-header, .inventory-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .table-controls {
+                justify-content: center;
+            }
+            
+            .kanban-board {
+                flex-direction: column;
+            }
+            
+            .kanban-column {
+                min-width: 100%;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .subtitle {
+                font-size: 1.1rem;
+            }
+            
+            .dashboard-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-charts {
+                grid-template-columns: 1fr;
+            }
+            
+            .user-info {
+                position: static;
+                justify-content: center;
+                margin-bottom: 20px;
+            }
+            
+            .user-dropdown {
+                right: 0;
+                left: auto;
+            }
+            
+            .report-filters {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal {
+                padding: 10px;
+            }
+            
+            .modal-content {
+                width: 100%;
+                max-width: none;
+                max-height: 95vh;
+            }
+            
+            .modal-body {
+                padding: 20px;
+                max-height: 60vh;
+            }
+            
+            .modal-header {
+                padding: 15px;
+                font-size: 1.4rem;
+            }
+            
+            .modal-footer {
+                padding: 15px;
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .btn-cancel, .btn-submit {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body class="login-mode">
+    <div id="loginScreen" class="login-container">
+        <div class="login-header">
+            <h1>Equipo Técnico CCTV</h1>
+            <p>Sistema de Gestión</p>
+        </div>
+        <div class="error-message" id="errorMessage"></div>
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">Usuario</label>
+                <input type="text" id="username" placeholder="Ingrese su usuario" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Contraseña</label>
+                <input type="password" id="password" placeholder="Ingrese su contraseña" required>
+            </div>
+            <div class="login-options">
+                <div class="remember-me">
+                    <input type="checkbox" id="rememberMe">
+                    <label for="rememberMe">Recordarme</label>
+                </div>
+                <a href="#" class="forgot-password">¿Olvidaste tu contraseña?</a>
+            </div>
+            <button type="submit" class="btn-login">Iniciar Sesión</button>
+        </form>
+        <div class="login-divider">
+            <span>O</span>
+        </div>
+        <div class="demo-credentials">
+            <h4>Credenciales de Demostración</h4>
+            <ul>
+                <li>Administrador: admin / admin123</li>
+                <li>Supervisor: supervisor / sup123</li>
+                <li>Técnico: tecnico / tech123</li>
+                <li>Operador: operador / op123</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="main-app">
+        <header>
+            <div class="user-info">
+                <div class="user-avatar">A</div>
+                <div>
+                    <div class="user-name">Admin User</div>
+                    <div class="user-role">Administrador</div>
+                </div>
+                <div class="user-menu">
+                    <button class="user-menu-btn"><i class="fas fa-chevron-down"></i></button>
+                    <div class="user-dropdown">
+                        <a href="#" class="user-dropdown-item"><i class="fas fa-user"></i> Mi Perfil</a>
+                        <a href="#" class="user-dropdown-item"><i class="fas fa-cog"></i> Configuración</a>
+                        <a href="#" class="user-dropdown-item"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</a>
+                    </div>
+                </div>
+                <button class="logout-btn"><i class="fas fa-sign-out-alt"></i></button>
+            </div>
+            
+            <h1>Equipo Técnico CCTV</h1>
+            <p class="subtitle">Sistema de Gestión de Proyectos y Tareas Diarias</p>
+            <div class="divider"></div>
+        </header>
+        
+        <div class="container">
+            <div class="controls">
+                <button class="theme-toggle">
+                    <i class="fas fa-moon"></i> Modo Oscuro
+                </button>
+            </div>
+            
+            <div class="tabs-container">
+                <div class="tabs">
+                    <button class="tab-button active" data-tab="projects">Proyectos</button>
+                    <button class="tab-button" data-tab="cameras">Cámaras</button>
+                    <button class="tab-button" data-tab="daily-tasks">Trabajos Diarios</button>
+                    <button class="tab-button" data-tab="reports">Reportes</button>
+                    <button class="tab-button" data-tab="dashboard">Dashboard</button>
+                    <button class="tab-button" data-tab="inventory">Inventario</button>
+                    <button class="tab-button" data-tab="permissions" id="permissionsTab">Gestión de Permisos</button>
+                </div>
+                
+                <div class="tab-content active" id="tab-projects">
+                    <div class="projects-section">
+                        <div class="cameras-header">
+                            <h2 class="cameras-title">Proyectos</h2>
+                            <div class="table-controls">
+                                <button class="btn btn-add" data-entity="projects" id="addProjectBtn">
+                                    <i class="fas fa-plus"></i> Agregar Proyecto
+                                </button>
+                                <button class="btn btn-export" onclick="exportProjects()">
+                                    <i class="fas fa-file-export"></i> Exportar
+                                </button>
+                            </div>
+                        </div>
+                        <div class="projects-grid">
+                            </div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="tab-cameras">
+                    <div class="cameras-section">
+                        <div class="cameras-header">
+                            <h2 class="cameras-title">Gestión de Cámaras</h2>
+                            <div class="table-controls">
+                                <button class="btn btn-add" data-entity="cameras" id="addCameraBtn">
+                                    <i class="fas fa-plus"></i> Agregar Cámara
+                                </button>
+                                <button class="btn btn-export" onclick="exportCameras()">
+                                    <i class="fas fa-file-export"></i> Exportar
+                                </button>
+                                <button class="btn btn-save">
+                                    <i class="fas fa-save"></i> Guardar Cambios
+                                </button>
+                            </div>
+                        </div>
+                        <div class="cameras-table-container">
+                            <table class="cameras-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Ubicación</th>
+                                        <th>Modelo</th>
+                                        <th>IP</th>
+                                        <th>Estado</th>
+                                        <th>Último Mantenimiento</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="tab-daily-tasks">
+                    <div class="daily-tasks-section">
+                        <div class="daily-tasks-header">
+                            <h2 class="daily-tasks-title">Trabajos Diarios</h2>
+                            <div class="table-controls">
+                                <button class="btn btn-add" id="addTaskBtn">
+                                    <i class="fas fa-plus"></i> Agregar Tarea
+                                </button>
+                                <button class="btn-toggle-view" id="toggleViewBtn">
+                                    <i class="fas fa-exchange-alt"></i> Vista Kanban
+                                </button>
+                                <button class="btn btn-export" onclick="exportTasks()">
+                                    <i class="fas fa-file-export"></i> Exportar
+                                </button>
+                            </div>
+                        </div>
+                        <div class="daily-tasks-table-container" style="display: none;">
+                            <table class="daily-tasks-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Título</th>
+                                        <th>Asignado a</th>
+                                        <th>Área</th>
+                                        <th>Prioridad</th>
+                                        <th>Estado</th>
+                                        <th>Comentarios</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="kanban-board" style="display: flex;">
+                            <div class="kanban-column droppable-area" id="pending-column">
+                                <div class="kanban-column-header">Pendiente</div>
+                            </div>
+                            <div class="kanban-column droppable-area" id="progress-column">
+                                <div class="kanban-column-header">En Progreso</div>
+                            </div>
+                            <div class="kanban-column droppable-area" id="complete-column">
+                                <div class="kanban-column-header">Completado</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="tab-reports">
+                    <div class="reports-section">
+                        <div class="reports-header">
+                            <h2 class="reports-title">Reportes de Tareas</h2>
+                            <div class="table-controls">
+                                <button class="btn btn-export" onclick="exportReports()">
+                                    <i class="fas fa-file-pdf"></i> Generar PDF
+                                </button>
+                                <button class="btn btn-export" onclick="exportReportsToExcel()">
+                                    <i class="fas fa-file-excel"></i> Exportar Excel
+                                </button>
+                            </div>
+                        </div>
+                        <div class="report-filters">
+                            <div class="form-group">
+                                <label for="startDate">Fecha Inicio</label>
+                                <input type="date" id="startDate">
+                            </div>
+                            <div class="form-group">
+                                <label for="endDate">Fecha Fin</label>
+                                <input type="date" id="endDate">
+                            </div>
+                            <div class="form-group">
+                                <label for="technician">Técnico</label>
+                                <select id="technician">
+                                    <option value="">Todos</option>
+                                    <option value="Juan Pérez">Juan Pérez</option>
+                                    <option value="Carlos López">Carlos López</option>
+                                    <option value="María García">María García</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="taskStatusFilter">Estado de Tareas</label>
+                                <select id="taskStatusFilter">
+                                    <option value="">Todos</option>
+                                    <option value="pending">Pendiente</option>
+                                    <option value="progress">En Progreso</option>
+                                    <option value="complete">Completado</option>
+                                </select>
+                            </div>
+                            <div class="form-group reports-search">
+                                <button class="btn btn-search" onclick="filterReports()"><i class="fas fa-search"></i> Buscar</button>
+                            </div>
+                        </div>
+                        <div class="reports-table-container">
+                            <table class="reports-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Título</th>
+                                        <th>Técnico</th>
+                                        <th>Fecha</th>
+                                        <th>Tiempo Invertido</th>
+                                        <th>Estado</th>
+                                        <th>Comentarios</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="tab-dashboard">
+                    <div class="dashboard-section">
+                        <h2 class="dashboard-title">Dashboard General</h2>
+                        
+                        <div class="dashboard-stats">
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-tasks"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <h3 id="activeTasksCount">24</h3>
+                                    <p>Tareas Activas</p>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-video"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <h3 id="camerasCount">156</h3>
+                                    <p>Cámaras Instaladas</p>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-project-diagram"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <h3 id="activeProjectsCount">4</h3>
+                                    <p>Proyectos Activos</p>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <h3 id="availableTechsCount">8</h3>
+                                    <p>Técnicos Disponibles</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="dashboard-charts">
+                            <div class="chart-container">
+                                <h3>Tareas por Estado</h3>
+                                <canvas id="taskStatusChart"></canvas>
+                            </div>
+                            <div class="chart-container">
+                                <h3>Progreso de Proyectos</h3>
+                                <canvas id="projectProgressChart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="recent-comments">
+                            <h3>Comentarios Recientes</h3>
+                            <ul class="comments-list">
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="tab-inventory">
+                    <div class="inventory-section">
+                        <div class="inventory-header">
+                            <h2 class="inventory-title">Gestión de Inventario</h2>
+                            <div class="table-controls">
+                                <button class="btn btn-add" id="addProductBtn">
+                                    <i class="fas fa-plus"></i> Agregar Producto
+                                </button>
+                                <button class="btn btn-add" id="addMovementBtn">
+                                    <i class="fas fa-exchange-alt"></i> Registrar Movimiento
+                                </button>
+                                <button class="btn btn-export" onclick="exportInventory()">
+                                    <i class="fas fa-file-export"></i> Exportar
+                                </button>
+                                <button class="btn btn-export" onclick="generateInventoryReport()">
+                                    <i class="fas fa-file-pdf"></i> Generar Reporte
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="products-table-container">
+                            <h3 style="margin-bottom: 15px; color: var(--primary);">Productos en Stock</h3>
+                            <table class="products-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Producto</th>
+                                        <th>Descripción</th>
+                                        <th>Stock</th>
+                                        <th>Ubicación</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="inventory-table-container">
+                            <h3 style="margin-bottom: 15px; color: var(--primary);">Movimientos de Inventario</h3>
+                            <table class="inventory-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Producto</th>
+                                        <th>Cantidad</th>
+                                        <th>Tipo</th>
+                                        <th>Fecha</th>
+                                        <th>Responsable</th>
+                                        <th>Comentarios</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="tab-permissions">
+                    <div class="users-section">
+                        <div class="users-header">
+                            <h2 class="users-title">Gestión de Usuarios y Grupos</h2>
+                            <div class="table-controls">
+                                <button class="btn btn-add" data-entity="users" id="addUserBtn">
+                                    <i class="fas fa-plus"></i> Agregar Usuario
+                                </button>
+                                <button class="btn btn-add" data-entity="groups" id="addGroupBtn">
+                                    <i class="fas fa-users"></i> Crear Grupo
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="users-tabs">
+                            <button class="users-tab-button active">Usuarios</button>
+                            <button class="users-tab-button">Grupos</button>
+                        </div>
+                        
+                        <div class="users-tab-content active">
+                            <div class="users-table-container">
+                                <table class="users-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Nombre</th>
+                                            <th>Usuario</th>
+                                            <th>Rol</th>
+                                            <th>Grupos</th>
+                                            <th>Estado</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <div class="users-tab-content">
+                            <div class="groups-table-container">
+                                <table class="groups-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Nombre</th>
+                                            <th>Descripción</th>
+                                            <th>Miembros</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>&copy; 2023 Equipo Técnico CCTV - Sistema de Gestión. Todos los derechos reservados.</p>
+        </footer>
+    </div>
+    
+    <div class="modal" id="addTaskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Agregar Nuevo Trabajo</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="taskForm">
+                    <input type="hidden" id="taskId">
+                    <div class="form-group">
+                        <label for="taskTitle">Título del Trabajo</label>
+                        <input type="text" id="taskTitle" placeholder="Ingrese el título" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskDescription">Descripción</label>
+                        <textarea id="taskDescription" placeholder="Ingrese la descripción" rows="4"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskArea">Área</label>
+                        <input type="text" id="taskArea" placeholder="Ingrese el área" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskRequester">Persona que solicita</label>
+                        <input type="text" id="taskRequester" placeholder="Nombre de la persona" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskPriority">Prioridad</label>
+                        <select id="taskPriority">
+                            <option value="low">Baja</option>
+                            <option value="medium" selected>Media</option>
+                            <option value="high">Alta</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskCreatedAt">Fecha de Creación</label>
+                        <input type="text" id="taskCreatedAt" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskCreatedAtTime">Hora de Creación</label>
+                        <input type="text" id="taskCreatedAtTime" readonly>
+                    </div>
+                    <div class="form-group" id="taskTechnicianGroup" style="display: none;">
+                        <label for="taskTechnician">Asignar a</label>
+                        <select id="taskTechnician">
+                        </select>
+                    </div>
+                    <div class="form-group" id="taskStatusGroup" style="display: none;">
+                        <label for="taskStatus">Estado</label>
+                        <select id="taskStatus">
+                            <option value="pending">Pendiente</option>
+                            <option value="progress">En Progreso</option>
+                            <option value="complete">Completado</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel">Cancelar</button>
+                <button type="submit" form="taskForm" class="btn-submit">Guardar</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="assignTaskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Mover y Asignar Tarea</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="assignTaskForm">
+                    <input type="hidden" id="assignTaskId">
+                    <div class="form-group">
+                        <label for="assignTaskTitle">Título</label>
+                        <input type="text" id="assignTaskTitle" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="assignTaskTechnician">Asignar a</label>
+                        <select id="assignTaskTechnician" required>
+                            <option value="">Seleccionar técnico</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="assignTaskStatus">Estado</label>
+                        <select id="assignTaskStatus" required>
+                            <option value="pending">Pendiente</option>
+                            <option value="progress">En Progreso</option>
+                            <option value="complete">Completado</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="assignTaskComments">Comentarios</label>
+                        <textarea id="assignTaskComments" placeholder="Agregar comentarios" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel">Cancelar</button>
+                <button type="submit" form="assignTaskForm" class="btn-submit">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="addCommentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Agregar Comentario</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="commentForm">
+                    <input type="hidden" id="commentTaskId">
+                    <div class="form-group">
+                        <label for="commentText">Comentario</label>
+                        <textarea id="commentText" placeholder="Ingrese su comentario" rows="4" required></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel">Cancelar</button>
+                <button type="submit" form="commentForm" class="btn-submit">Agregar Comentario</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="managePermissionsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Gestionar Permisos de Usuario</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="permissionsForm">
+                    <input type="hidden" id="permissionsUserId">
+                    <div class="form-group">
+                        <label for="permissionsUserName">Usuario</label>
+                        <input type="text" id="permissionsUserName" readonly>
+                    </div>
+                    <h4>Acceso a Pestañas</h4>
+                    <div class="form-group" id="tabsPermissions">
+                    </div>
+                    <h4>Permisos de Edición</h4>
+                    <div class="form-group" id="editPermissions">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel">Cancelar</button>
+                <button type="submit" form="permissionsForm" class="btn-submit">Guardar Permisos</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="addUserModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Agregar Nuevo Usuario</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="userForm">
+                    <input type="hidden" id="userId">
+                    <div class="form-group">
+                        <label for="userName">Nombre Completo</label>
+                        <input type="text" id="userName" placeholder="Ingrese el nombre completo" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="userUsername">Usuario</label>
+                        <input type="text" id="userUsername" placeholder="Ingrese el nombre de usuario" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="userPassword">Contraseña</label>
+                        <input type="password" id="userPassword" placeholder="Ingrese la contraseña" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="userRole">Rol</label>
+                        <select id="userRole" required>
+                            <option value="">Seleccionar rol</option>
+                            <option value="admin">Administrador</option>
+                            <option value="technician">Técnico</option>
+                            <option value="supervisor">Supervisor</option>
+                            <option value="operator">Operador</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="userGroups">Grupos</label>
+                        <select id="userGroups" multiple>
+                        </select>
+                        <small>Mantenga presionada Ctrl (Windows) o Cmd (Mac) para seleccionar múltiples grupos</small>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel">Cancelar</button>
+                <button type="submit" form="userForm" class="btn-submit">Guardar Usuario</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="addGroupModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Crear Nuevo Grupo</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="groupForm">
+                    <input type="hidden" id="groupId">
+                    <div class="form-group">
+                        <label for="groupName">Nombre del Grupo</label>
+                        <input type="text" id="groupName" placeholder="Ingrese el nombre del grupo" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="groupDescription">Descripción</label>
+                        <textarea id="groupDescription" placeholder="Ingrese la descripción" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="groupMembers">Miembros</label>
+                        <select id="groupMembers" multiple>
+                        </select>
+                        <small>Mantenga presionada la tecla Ctrl para seleccionar varios usuarios</small>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel">Cancelar</button>
+                <button type="submit" form="groupForm" class="btn-submit">Guardar Grupo</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="addCameraModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Agregar Nueva Cámara</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="cameraForm">
+                    <input type="hidden" id="cameraId">
+                    <div class="form-group">
+                        <label for="cameraLocation">Ubicación</label>
+                        <input type="text" id="cameraLocation" placeholder="Ingrese la ubicación" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="cameraModel">Modelo</label>
+                        <input type="text" id="cameraModel" placeholder="Ingrese el modelo" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="cameraIP">Dirección IP</label>
+                        <input type="text" id="cameraIP" placeholder="Ingrese la dirección IP" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="cameraStatus">Estado</label>
+                        <select id="cameraStatus" required>
+                            <option value="active">Activo</option>
+                            <option value="maintenance">Requiere Mantenimiento</option>
+                            <option value="inactive">Inactivo</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="cameraMaintenance">Último Mantenimiento</label>
+                        <input type="date" id="cameraMaintenance">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel">Cancelar</button>
+                <button type="submit" form="cameraForm" class="btn-submit">Guardar Cámara</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="addProjectModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Agregar Nuevo Proyecto</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="projectForm">
+                    <input type="hidden" id="projectId">
+                    <div class="form-group">
+                        <label for="projectTitle">Título del Proyecto</label>
+                        <input type="text" id="projectTitle" placeholder="Ingrese el título" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="projectDescription">Descripción</label>
+                        <textarea id="projectDescription" placeholder="Ingrese la descripción" rows="4"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="projectStartDate">Fecha de Inicio</label>
+                        <input type="date" id="projectStartDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="projectEndDate">Fecha Estimada</label>
+                        <input type="date" id="projectEndDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="projectProgress">Progreso (%)</label>
+                        <input type="number" id="projectProgress" min="0" max="100" placeholder="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="projectStatus">Estado</label>
+                        <select id="projectStatus" required>
+                            <option value="progress">En Progreso</option>
+                            <option value="complete">Completado</option>
+                            <option value="pending">Pendiente</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel">Cancelar</button>
+                <button type="submit" form="projectForm" class="btn-submit">Guardar Proyecto</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="addReportModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Agregar Nuevo Reporte</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="reportForm">
+                    <input type="hidden" id="reportId">
+                    <div class="form-group">
+                        <label for="reportTitle">Título del Reporte</label>
+                        <input type="text" id="reportTitle" placeholder="Ingrese el título" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reportTechnician">Técnico</label>
+                        <select id="reportTechnician" required>
+                            <option value="">Seleccionar técnico</option>
+                            <option value="Juan Pérez">Juan Pérez</option>
+                            <option value="Carlos López">Carlos López</option>
+                            <option value="María García">María García</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="reportDate">Fecha</label>
+                        <input type="date" id="reportDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reportTime">Tiempo Invertido (horas)</label>
+                        <input type="number" id="reportTime" min="1" placeholder="Ingrese el tiempo" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reportStatus">Estado</label>
+                        <select id="reportStatus" required>
+                            <option value="complete">Completado</option>
+                            <option value="progress">En Progreso</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel">Cancelar</button>
+                <button type="submit" form="reportForm" class="btn-submit">Guardar Reporte</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="addProductModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Agregar Nuevo Producto</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="productForm">
+                    <input type="hidden" id="productId">
+                    <div class="form-group">
+                        <label for="productName">Nombre del Producto</label>
+                        <input type="text" id="productName" placeholder="Ingrese el nombre del producto" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="productDescription">Descripción</label>
+                        <textarea id="productDescription" placeholder="Ingrese la descripción" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="productStock">Stock Inicial</label>
+                        <input type="number" id="productStock" placeholder="Ingrese el stock inicial" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="productLocation">Ubicación</label>
+                        <input type="text" id="productLocation" placeholder="Ingrese la ubicación" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="productMinStock">Stock Mínimo</label>
+                        <input type="number" id="productMinStock" placeholder="Stock mínimo para alertas" min="0" value="0">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel">Cancelar</button>
+                <button type="submit" form="productForm" class="btn-submit">Guardar</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="addMovementModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Registrar Movimiento de Inventario</h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="movementForm">
+                    <input type="hidden" id="movementId">
+                    <div class="form-group">
+                        <label for="movementProduct">Producto</label>
+                        <select id="movementProduct" required>
+                            <option value="">Seleccionar producto</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="movementQuantity">Cantidad</label>
+                        <input type="number" id="movementQuantity" placeholder="Ingrese la cantidad" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="movementType">Tipo de Movimiento</label>
+                        <select id="movementType" required>
+                            <option value="entry">Entrada</option>
+                            <option value="exit">Salida</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="movementDate">Fecha</label>
+                        <input type="date" id="movementDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="movementResponsible">Responsable</label>
+                        <input type="text" id="movementResponsible" placeholder="Nombre del responsable" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="movementLocation">Ubicación</label>
+                        <input type="text" id="movementLocation" placeholder="Ubicación del producto" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="movementComments">Comentarios</label>
+                        <textarea id="movementComments" placeholder="Comentarios adicionales" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel">Cancelar</button>
+                <button type="submit" form="movementForm" class="btn-submit">Guardar</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification"></div>
+    
+    <script>
+        let currentUserRole = '';
+        let currentUserPermissions = {};
+        
+        const users = [
+            { 
+                id: 'U-001', name: 'Admin User', username: 'admin', password: 'admin123', role: 'admin', groups: ['G-001'], status: 'active',
+                permissions: {
+                    tabs: ['projects', 'cameras', 'daily-tasks', 'reports', 'dashboard', 'inventory', 'permissions'],
+                    canEdit: { projects: true, cameras: true, tasks: true, reports: true, users: true, groups: true, permissions: true, inventory: true }
+                }
+            },
+            { 
+                id: 'U-002', name: 'Juan Pérez', username: 'jperez', password: 'tech123', role: 'technician', groups: ['G-002'], status: 'active',
+                permissions: {
+                    tabs: ['daily-tasks', 'dashboard', 'inventory'],
+                    canEdit: { projects: false, cameras: false, tasks: true, reports: false, users: false, groups: false, permissions: false, inventory: true }
+                }
+            },
+            { 
+                id: 'U-003', name: 'Carlos López', username: 'clopez', password: 'tech123', role: 'technician', groups: ['G-002'], status: 'active',
+                permissions: {
+                    tabs: ['daily-tasks', 'dashboard', 'inventory'],
+                    canEdit: { projects: false, cameras: false, tasks: true, reports: false, users: false, groups: false, permissions: false, inventory: true }
+                }
+            },
+            { 
+                id: 'U-004', name: 'María García', username: 'mgarcia', password: 'sup123', role: 'supervisor', groups: ['G-003'], status: 'active',
+                permissions: {
+                    tabs: ['projects', 'cameras', 'daily-tasks', 'reports', 'dashboard', 'inventory'],
+                    canEdit: { projects: true, cameras: true, tasks: false, reports: true, users: false, groups: false, permissions: false, inventory: true }
+                }
+            },
+            { 
+                id: 'U-005', name: 'Pedro Operador', username: 'poperador', password: 'op123', role: 'operator', groups: ['G-004'], status: 'active',
+                permissions: {
+                    tabs: ['daily-tasks', 'dashboard', 'inventory'],
+                    canEdit: { projects: false, cameras: false, tasks: true, reports: false, users: false, groups: false, permissions: false, inventory: true }
+                }
+            },
+        ];
+        
+        const groups = [
+            { id: 'G-001', name: 'Administradores', description: 'Usuarios con acceso completo al sistema', members: ['U-001'] },
+            { id: 'G-002', name: 'Técnicos', description: 'Personal técnico encargado de instalaciones y mantenimiento', members: ['U-002', 'U-003'] },
+            { id: 'G-003', name: 'Supervisores', description: 'Personal encargado de supervisar proyectos y tareas', members: ['U-004'] },
+            { id: 'G-004', name: 'Operadores', description: 'Personal a cargo de operaciones diarias de CCTV', members: ['U-005'] }
+        ];
+
+        const projects = [
+            { id: 'P-001', title: 'Instalación CCTV Central', description: 'Instalación de 50 cámaras IP\nConfiguración de NVR\nPruebas de conexión\nCapacitación al personal', startDate: '2023-05-15', endDate: '2023-06-30', progress: 75, status: 'progress', cardClass: 'card-1', icon: 'fa-video' },
+            { id: 'P-002', title: 'Hospital Regional - Pantallas LED', description: 'Instalación y configuración de nuevas pantallas LED', startDate: '2023-03-01', endDate: '2023-05-15', progress: 100, status: 'complete', cardClass: 'card-2', icon: 'fa-tv' },
+            { id: 'P-003', title: 'Colegio Municipal - Sistema de Sonido', description: 'Instalación de sistema de sonido en auditorio\nConfiguración de consolas de audio', startDate: '2023-06-01', endDate: '2023-07-15', progress: 40, status: 'progress', cardClass: 'card-3', icon: 'fa-volume-up' },
+            { id: 'P-004', title: 'Centro Comercial - Iluminación de Emergencia', description: 'Evaluación de necesidades\nPropuesta técnica y económica\nInstalación de 100 luminarias', startDate: '2023-06-20', endDate: '2023-09-30', progress: 10, status: 'pending', cardClass: 'card-4', icon: 'fa-lightbulb' }
+        ];
+
+        const cameras = [
+            { id: 'CAM-001', location: 'Entrada Principal', model: 'Dahua IPC-HDW2431T', ip: '192.168.1.101', status: 'active', lastMaintenance: '2023-05-15' },
+            { id: 'CAM-002', location: 'Estacionamiento', model: 'Hikvision DS-2CD2143G0-I', ip: '192.168.1.102', status: 'maintenance', lastMaintenance: '2023-04-10' },
+            { id: 'CAM-003', location: 'Piso 1 - Pasillo', model: 'Dahua IPC-HFW5442E', ip: '192.168.1.103', status: 'active', lastMaintenance: '2023-05-20' },
+            { id: 'CAM-004', location: 'Piso 2 - Oficinas', model: 'Hikvision DS-2CD2T43G0-4I', ip: '192.168.1.104', status: 'inactive', lastMaintenance: '2023-03-05' },
+            { id: 'CAM-005', location: 'Terraza', model: 'Dahua IPC-HDW5831R', ip: '192.168.1.105', status: 'active', lastMaintenance: '2023-06-12' },
+        ];
+
+        const tasks = [
+            { 
+                id: 'T-001', 
+                title: 'Reparar cámara entrada principal', 
+                description: 'Cámara no muestra imagen, revisar conexión y alimentación', 
+                assignedTo: 'Juan Pérez', 
+                area: 'Entrada principal', 
+                requester: 'Gerencia', 
+                priority: 'high', 
+                status: 'progress', 
+                createdAt: '2023-06-15T10:30:00',
+                statusHistory: [
+                    { status: 'pending', timestamp: '2023-06-15T10:30:00' },
+                    { status: 'progress', timestamp: '2023-06-15T11:45:00' }
+                ],
+                comments: [
+                    { date: '2023-06-15', text: 'Se revisó la conexión y parece estar todo en orden. Probablemente el problema está en la fuente de alimentación.' },
+                    { date: '2023-06-16', text: 'Se reemplazó la fuente de alimentación y la cámara funciona correctamente.' }
+                ] 
+            },
+            { 
+                id: 'T-002', 
+                title: 'Instalar nuevas cámaras en estacionamiento', 
+                description: 'Instalación de 4 cámaras IP en el área de estacionamiento sur', 
+                assignedTo: 'Sin asignar', 
+                area: 'Estacionamiento', 
+                requester: 'Seguridad', 
+                priority: 'medium', 
+                status: 'pending', 
+                createdAt: '2023-06-16T09:15:00',
+                statusHistory: [
+                    { status: 'pending', timestamp: '2023-06-16T09:15:00' }
+                ],
+                comments: [] 
+            },
+            { 
+                id: 'T-003', 
+                title: 'Actualización de firmware NVR central', 
+                description: 'Actualizar firmware a la última versión disponible', 
+                assignedTo: 'María García', 
+                area: 'Sala de servidores', 
+                requester: 'TI', 
+                priority: 'low', 
+                status: 'complete', 
+                createdAt: '2023-06-10T14:20:00',
+                statusHistory: [
+                    { status: 'pending', timestamp: '2023-06-10T14:20:00' },
+                    { status: 'progress', timestamp: '2023-06-11T08:30:00' },
+                    { status: 'complete', timestamp: '2023-06-12T16:45:00' }
+                ],
+                comments: [
+                    { date: '2023-06-11', text: 'Se realizó backup de la configuración actual antes de actualizar.' },
+                    { date: '2023-06-12', text: 'Actualización completada exitosamente. Se verificó el funcionamiento de todas las cámaras.' }
+                ] 
+            },
+            { 
+                id: 'T-004', 
+                title: 'Capacitación al personal de seguridad', 
+                description: 'Capacitación sobre uso del nuevo sistema de cámaras', 
+                assignedTo: 'Sin asignar', 
+                area: 'Sala de reuniones', 
+                requester: 'Recursos Humanos', 
+                priority: 'medium', 
+                status: 'pending', 
+                createdAt: '2023-06-17T11:00:00',
+                statusHistory: [
+                    { status: 'pending', timestamp: '2023-06-17T11:00:00' }
+                ],
+                comments: [] 
+            },
+            { 
+                id: 'T-005', 
+                title: 'Revisión de sistema de respaldo', 
+                description: 'Verificar funcionamiento del sistema de respaldo del NVR', 
+                assignedTo: 'Carlos López', 
+                area: 'Almacén', 
+                requester: 'Supervisor', 
+                priority: 'high', 
+                status: 'progress', 
+                createdAt: '2023-06-18T13:45:00',
+                statusHistory: [
+                    { status: 'pending', timestamp: '2023-06-18T13:45:00' },
+                    { status: 'progress', timestamp: '2023-06-18T14:30:00' }
+                ],
+                comments: [
+                    { date: '2023-06-19', text: 'Se encontraron problemas con uno de los discos duros del RAID. Se necesita reemplazo.' }
+                ] 
+            }
+        ];
+
+        const reports = [];
+
+        const products = [
+            { id: 'PRD-001', name: 'Cámara IP Dahua', description: 'Cámara de seguridad IP 1080p', stock: 15, location: 'Almacén A', minStock: 5 },
+            { id: 'PRD-002', name: 'Cable Ethernet', description: 'Cable de red UTP Cat 6', stock: 200, location: 'Almacén B', minStock: 50 },
+            { id: 'PRD-003', name: 'Fuente de alimentación', description: 'Fuente 12V para cámaras', stock: 8, location: 'Almacén A', minStock: 10 },
+            { id: 'PRD-004', name: 'Conector BNC', description: 'Conector para cable coaxial', stock: 150, location: 'Almacén C', minStock: 30 },
+            { id: 'PRD-005', name: 'Cable coaxial', description: 'Cable RG59 para CCTV', stock: 25, location: 'Almacén B', minStock: 20 }
+        ];
+
+        const movements = [
+            { id: 'MOV-001', product: 'PRD-001', productName: 'Cámara IP Dahua', quantity: 10, type: 'entry', date: '2023-06-01', responsible: 'Juan Pérez', location: 'Almacén A', comments: 'Entrada inicial' },
+            { id: 'MOV-002', product: 'PRD-002', productName: 'Cable Ethernet', quantity: 5, type: 'exit', date: '2023-06-05', responsible: 'Carlos López', location: 'Almacén B', comments: 'Usado en instalación' },
+            { id: 'MOV-003', product: 'PRD-003', productName: 'Fuente de alimentación', quantity: 15, type: 'entry', date: '2023-06-10', responsible: 'María García', location: 'Almacén A', comments: 'Nuevo lote' },
+            { id: 'MOV-004', product: 'PRD-004', productName: 'Conector BNC', quantity: 50, type: 'entry', date: '2023-06-12', responsible: 'Juan Pérez', location: 'Almacén C', comments: 'Para instalación' },
+            { id: 'MOV-005', product: 'PRD-005', productName: 'Cable coaxial', quantity: 20, type: 'exit', date: '2023-06-15', responsible: 'Carlos López', location: 'Almacén B', comments: 'Instalación en edificio' }
+        ];
+
+        const availableTabs = [
+            { id: 'projects', name: 'Proyectos' },
+            { id: 'cameras', name: 'Cámaras' },
+            { id: 'daily-tasks', name: 'Trabajos Diarios' },
+            { id: 'reports', name: 'Reportes' },
+            { id: 'dashboard', name: 'Dashboard' },
+            { id: 'inventory', name: 'Inventario' },
+            { id: 'permissions', name: 'Gestión de Permisos' }
+        ];
+
+        const availableEditPermissions = [
+            { id: 'projects', name: 'Editar Proyectos' },
+            { id: 'cameras', name: 'Editar Cámaras' },
+            { id: 'tasks', name: 'Editar Tareas' },
+            { id: 'reports', name: 'Editar Reportes' },
+            { id: 'users', name: 'Editar Usuarios' },
+            { id: 'groups', name: 'Editar Grupos' },
+            { id: 'inventory', name: 'Editar Inventario' }
+        ];
+
+
+
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = 'notification show';
+            
+            if (type === 'error') {
+                notification.classList.add('error');
+            }
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        function generateId(prefix) {
+            const randomNumber = Math.floor(100000 + Math.random() * 900000);
+            return `${prefix}-${randomNumber}`;
+        }
+        
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+            
+            // Si es el modal de agregar tarea y no hay ID (es una tarea nueva)
+            if (modalId === 'addTaskModal' && !document.getElementById('taskId').value) {
+                const now = new Date();
+                document.getElementById('taskCreatedAt').value = now.toLocaleDateString();
+                document.getElementById('taskCreatedAtTime').value = now.toLocaleTimeString();
+            }
+            
+            // Si es el modal de agregar movimiento y no hay ID (es un movimiento nuevo)
+            if (modalId === 'addMovementModal' && !document.getElementById('movementId').value) {
+                document.getElementById('movementDate').value = new Date().toISOString().split('T')[0];
+                
+                // Cargar productos en el select
+                const productSelect = document.getElementById('movementProduct');
+                productSelect.innerHTML = '<option value="">Seleccionar producto</option>';
+                products.forEach(product => {
+                    const option = document.createElement('option');
+                    option.value = product.id;
+                    option.textContent = product.name;
+                    productSelect.appendChild(option);
+                });
+            }
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+            document.body.style.overflow = 'auto';
+            document.querySelector(`#${modalId} form`)?.reset();
+            document.querySelector(`#${modalId} .btn-submit`).textContent = 'Guardar';
+        }
+        
+        function openEditModal(entity, id) {
+            let modalId, entityData;
+
+            switch (entity) {
+                case 'users':
+                    modalId = 'addUserModal';
+                    entityData = users.find(u => u.id === id);
+                    document.getElementById('userId').value = entityData.id;
+                    document.getElementById('userName').value = entityData.name;
+                    document.getElementById('userUsername').value = entityData.username;
+                    document.getElementById('userRole').value = entityData.role;
+                    const userGroupsSelect = document.getElementById('userGroups');
+                    Array.from(userGroupsSelect.options).forEach(option => {
+                        option.selected = entityData.groups.includes(option.value);
+                    });
+                    document.getElementById('userPassword').required = false;
+                    break;
+                case 'projects':
+                    modalId = 'addProjectModal';
+                    entityData = projects.find(p => p.id === id);
+                    document.getElementById('projectId').value = entityData.id;
+                    document.getElementById('projectTitle').value = entityData.title;
+                    document.getElementById('projectDescription').value = entityData.description.split('\n').join('\n');
+                    document.getElementById('projectStartDate').value = entityData.startDate;
+                    document.getElementById('projectEndDate').value = entityData.endDate;
+                    document.getElementById('projectProgress').value = entityData.progress;
+                    document.getElementById('projectStatus').value = entityData.status;
+                    break;
+                case 'groups':
+                    modalId = 'addGroupModal';
+                    entityData = groups.find(g => g.id === id);
+                    document.getElementById('groupId').value = entityData.id;
+                    document.getElementById('groupName').value = entityData.name;
+                    document.getElementById('groupDescription').value = entityData.description;
+                    const groupMembersSelect = document.getElementById('groupMembers');
+                    Array.from(groupMembersSelect.options).forEach(option => {
+                        option.selected = entityData.members.includes(option.value);
+                    });
+                    break;
+                case 'cameras':
+                    modalId = 'addCameraModal';
+                    entityData = cameras.find(c => c.id === id);
+                    document.getElementById('cameraId').value = entityData.id;
+                    document.getElementById('cameraLocation').value = entityData.location;
+                    document.getElementById('cameraModel').value = entityData.model;
+                    document.getElementById('cameraIP').value = entityData.ip;
+                    document.getElementById('cameraStatus').value = entityData.status;
+                    document.getElementById('cameraMaintenance').value = entityData.lastMaintenance;
+                    break;
+                case 'tasks':
+                    modalId = 'addTaskModal';
+                    entityData = tasks.find(t => t.id === id);
+                    document.getElementById('taskId').value = entityData.id;
+                    document.getElementById('taskTitle').value = entityData.title;
+                    document.getElementById('taskDescription').value = entityData.description;
+                    document.getElementById('taskArea').value = entityData.area;
+                    document.getElementById('taskRequester').value = entityData.requester;
+                    document.getElementById('taskPriority').value = entityData.priority;
+                    document.getElementById('taskTechnicianGroup').style.display = 'block';
+                    document.getElementById('taskStatusGroup').style.display = 'block';
+                    document.getElementById('taskTechnician').value = entityData.assignedTo;
+                    document.getElementById('taskStatus').value = entityData.status;
+                    
+                    // Mostrar fecha y hora de creación
+                    const createdAt = new Date(entityData.createdAt);
+                    document.getElementById('taskCreatedAt').value = createdAt.toLocaleDateString();
+                    document.getElementById('taskCreatedAtTime').value = createdAt.toLocaleTimeString();
+                    break;
+                case 'reports':
+                    modalId = 'addReportModal';
+                    entityData = reports.find(r => r.id === id);
+                    document.getElementById('reportId').value = entityData.id;
+                    document.getElementById('reportTitle').value = entityData.title;
+                    document.getElementById('reportTechnician').value = entityData.technician;
+                    document.getElementById('reportDate').value = entityData.date;
+                    document.getElementById('reportTime').value = entityData.time;
+                    document.getElementById('reportStatus').value = entityData.status;
+                    break;
+                case 'permissions':
+                    modalId = 'managePermissionsModal';
+                    entityData = users.find(u => u.id === id);
+                    document.getElementById('permissionsUserId').value = entityData.id;
+                    document.getElementById('permissionsUserName').value = entityData.name;
+                    
+                    const tabsPermissionsDiv = document.getElementById('tabsPermissions');
+                    tabsPermissionsDiv.innerHTML = availableTabs.map(tab => `
+                        <div class="flex items-center gap-2">
+                            <input type="checkbox" id="tab-${tab.id}" name="tab" value="${tab.id}" ${entityData.permissions.tabs.includes(tab.id) ? 'checked' : ''}>
+                            <label for="tab-${tab.id}">${tab.name}</label>
+                        </div>
+                    `).join('');
+                    
+                    const editPermissionsDiv = document.getElementById('editPermissions');
+                    editPermissionsDiv.innerHTML = availableEditPermissions.map(perm => `
+                        <div class="flex items-center gap-2">
+                            <input type="checkbox" id="edit-${perm.id}" name="canEdit" value="${perm.id}" ${entityData.permissions.canEdit[perm.id] ? 'checked' : ''}>
+                            <label for="edit-${perm.id}">${perm.name}</label>
+                        </div>
+                    `).join('');
+                    break;
+                case 'products':
+                    modalId = 'addProductModal';
+                    entityData = products.find(p => p.id === id);
+                    document.getElementById('productId').value = entityData.id;
+                    document.getElementById('productName').value = entityData.name;
+                    document.getElementById('productDescription').value = entityData.description;
+                    document.getElementById('productStock').value = entityData.stock;
+                    document.getElementById('productLocation').value = entityData.location;
+                    document.getElementById('productMinStock').value = entityData.minStock;
+                    break;
+                case 'movements':
+                    modalId = 'addMovementModal';
+                    entityData = movements.find(m => m.id === id);
+                    document.getElementById('movementId').value = entityData.id;
+                    
+                    // Cargar productos en el select
+                    const productSelect = document.getElementById('movementProduct');
+                    productSelect.innerHTML = '<option value="">Seleccionar producto</option>';
+                    products.forEach(product => {
+                        const option = document.createElement('option');
+                        option.value = product.id;
+                        option.textContent = product.name;
+                        if (product.id === entityData.product) {
+                            option.selected = true;
+                        }
+                        productSelect.appendChild(option);
+                    });
+                    
+                    document.getElementById('movementQuantity').value = entityData.quantity;
+                    document.getElementById('movementType').value = entityData.type;
+                    document.getElementById('movementDate').value = entityData.date;
+                    document.getElementById('movementResponsible').value = entityData.responsible;
+                    document.getElementById('movementLocation').value = entityData.location;
+                    document.getElementById('movementComments').value = entityData.comments;
+                    break;
+            }
+            document.querySelector(`#${modalId} .btn-submit`).textContent = 'Actualizar';
+            openModal(modalId);
+        }
+        
+        function handleDelete(entity, id) {
+            if (!confirm(`¿Estás seguro de que quieres eliminar este elemento?`)) {
+                return;
+            }
+        
+            let array, index, message;
+            switch (entity) {
+                case 'users':
+                    array = users;
+                    index = users.findIndex(u => u.id === id);
+                    message = 'Usuario eliminado exitosamente.';
+                    break;
+                case 'projects':
+                    array = projects;
+                    index = projects.findIndex(p => p.id === id);
+                    message = 'Proyecto eliminado exitosamente.';
+                    break;
+                case 'groups':
+                    array = groups;
+                    index = groups.findIndex(g => g.id === id);
+                    message = 'Grupo eliminado exitosamente.';
+                    break;
+                case 'cameras':
+                    array = cameras;
+                    index = cameras.findIndex(c => c.id === id);
+                    message = 'Cámara eliminada exitosamente.';
+                    break;
+                case 'tasks':
+                    array = tasks;
+                    index = tasks.findIndex(t => t.id === id);
+                    message = 'Tarea eliminada exitosamente.';
+                    break;
+                case 'reports':
+                    array = reports;
+                    index = reports.findIndex(r => r.id === id);
+                    message = 'Reporte eliminado exitosamente.';
+                    break;
+                case 'products':
+                    array = products;
+                    index = products.findIndex(p => p.id === id);
+                    message = 'Producto eliminado exitosamente.';
+                    break;
+                case 'movements':
+                    array = movements;
+                    index = movements.findIndex(m => m.id === id);
+                    message = 'Movimiento eliminado exitosamente.';
+                    break;
+            }
+        
+            if (index > -1) {
+                array.splice(index, 1);
+                renderContent();
+                showNotification(message);
+            }
+        }
+        
+        function handleActionButtons() {
+            document.querySelectorAll('[data-id]').forEach(container => {
+                const id = container.dataset.id;
+                const entity = container.dataset.entity;
+                
+                const editBtn = container.querySelector('.btn-edit');
+                if (editBtn) {
+                    editBtn.onclick = () => openEditModal(entity, id);
+                }
+                
+                const deleteBtn = container.querySelector('.btn-delete');
+                if (deleteBtn) {
+                    deleteBtn.onclick = () => handleDelete(entity, id);
+                }
+                
+                const permissionsBtn = container.querySelector('.btn-permissions');
+                if (permissionsBtn) {
+                    permissionsBtn.onclick = () => openEditModal('permissions', id);
+                }
+            });
+        }
+        
+        function renderContent() {
+            // Renderizar usuarios
+
+            const usersTableBody = document.querySelector('.users-table tbody');
+            usersTableBody.innerHTML = '';
+            users.forEach(user => {
+                const row = document.createElement('tr');
+                row.dataset.id = user.id;
+                row.dataset.entity = 'users';
+                const roleText = user.role.charAt(0).toUpperCase() + user.role.slice(1);
+                const statusText = user.status.charAt(0).toUpperCase() + user.status.slice(1);
+                const groupsBadges = user.groups.map(gId => {
+                    const group = groups.find(g => g.id === gId);
+                    return group ? `<span class="group-badge">${group.name}</span>` : '';
+                }).join('');
+                row.innerHTML = `
+                    <td>${user.id}</td>
+                    <td>${user.name}</td>
+                    <td>${user.username}</td>
+                    <td><span class="role-badge role-${user.role}">${roleText}</span></td>
+                    <td>${groupsBadges}</td>
+                    <td><span class="status-badge status-${user.status === 'active' ? 'complete' : 'pending'}">${statusText}</span></td>
+                    <td class="actions-cell">
+                        <button class="btn-icon btn-edit" data-entity="users" data-id="${user.id}"><i class="fas fa-edit"></i></button>
+                        <button class="btn-icon btn-delete" data-entity="users" data-id="${user.id}"><i class="fas fa-trash"></i></button>
+                        <button class="btn-icon btn-password btn-permissions" data-entity="permissions" data-id="${user.id}"><i class="fas fa-cog"></i></button>
+                    </td>
+                `;
+                usersTableBody.appendChild(row);
+            });
+        
+            // Renderizar grupos
+
+            const groupsTableBody = document.querySelector('.groups-table tbody');
+            groupsTableBody.innerHTML = '';
+            groups.forEach(group => {
+                const row = document.createElement('tr');
+                row.dataset.id = group.id;
+                row.dataset.entity = 'groups';
+                const membersBadges = group.members.map(uId => {
+                    const member = users.find(u => u.id === uId);
+                    return member ? `<span class="group-badge">${member.name}</span>` : '';
+                }).join('');
+                row.innerHTML = `
+                    <td>${group.id}</td>
+                    <td>${group.name}</td>
+                    <td>${group.description}</td>
+                    <td>${membersBadges}</td>
+                    <td class="actions-cell">
+                        <button class="btn-icon btn-edit" data-entity="groups" data-id="${group.id}"><i class="fas fa-edit"></i></button>
+                        <button class="btn-icon btn-delete" data-entity="groups" data-id="${group.id}"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                groupsTableBody.appendChild(row);
+            });
+
+            // Renderizar proyectos
+
+            const projectsGrid = document.querySelector('.projects-grid');
+            projectsGrid.innerHTML = '';
+            projects.forEach(project => {
+                const card = document.createElement('div');
+                card.className = `project-card ${project.cardClass}`;
+                card.dataset.id = project.id;
+                card.dataset.entity = 'projects';
+                const descriptionList = project.description.split('\n').filter(item => item.trim() !== '').map(item => `<li>${item}</li>`).join('');
+                const statusText = project.status.charAt(0).toUpperCase() + project.status.slice(1);
+        
+                let icon = project.icon || 'fa-project-diagram';
+        
+                card.innerHTML = `
+                    <div class="card-header">
+                        <div class="card-icon"><i class="fas ${icon}"></i></div>
+                        <h2 class="card-title">${project.title}</h2>
+                    </div>
+                    <div class="card-content">
+                        <ul>${descriptionList}</ul>
+                        <div class="progress-container">
+                            <div class="progress-bar" style="width: ${project.progress}%; background-color: #3b82f6;"></div>
+                        </div>
+                        <div class="progress-text">${project.progress}% completado</div>
+                        <div class="badge badge-${project.status}">${statusText}</div>
+                        <div class="actions-cell" style="margin-top: 15px;">
+                            <button class="btn-icon btn-edit" data-entity="projects" data-id="${project.id}"><i class="fas fa-edit"></i></button>
+                            <button class="btn-icon btn-delete" data-entity="projects" data-id="${project.id}"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        Fecha de inicio: ${project.startDate} | Fecha estimada: ${project.endDate}
+                    </div>
+                `;
+                projectsGrid.appendChild(card);
+            });
+
+
+
+            // Renderizar cámaras
+
+            const camerasTableBody = document.querySelector('.cameras-table tbody');
+            camerasTableBody.innerHTML = '';
+            cameras.forEach(camera => {
+                const row = document.createElement('tr');
+                row.dataset.id = camera.id;
+                row.dataset.entity = 'cameras';
+                const statusInfo = {
+                    active: { class: 'status-complete', text: 'Activo', icon: 'fas fa-check-circle' },
+                    maintenance: { class: 'status-progress', text: 'Requiere Mantenimiento', icon: 'fas fa-exclamation-circle' },
+                    inactive: { class: 'status-pending', text: 'Inactivo', icon: 'fas fa-times-circle' }
+                }[camera.status];
+
+                row.innerHTML = `
+                    <td>${camera.id}</td>
+                    <td>${camera.location}</td>
+                    <td>${camera.model}</td>
+                    <td>${camera.ip}</td>
+                    <td><span class="status-badge ${statusInfo.class}"><i class="${statusInfo.icon}"></i> ${statusInfo.text}</span></td>
+                    <td>${camera.lastMaintenance || 'N/A'}</td>
+                    <td class="actions-cell">
+                        <button class="btn-icon btn-edit" data-entity="cameras" data-id="${camera.id}"><i class="fas fa-edit"></i></button>
+                        <button class="btn-icon btn-delete" data-entity="cameras" data-id="${camera.id}"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                camerasTableBody.appendChild(row);
+            });
+
+
+
+            // Renderizar tareas en la tabla
+
+            const tasksTableBody = document.querySelector('.daily-tasks-table tbody');
+            tasksTableBody.innerHTML = '';
+            tasks.forEach(task => {
+                const row = document.createElement('tr');
+                row.dataset.id = task.id;
+                row.dataset.entity = 'tasks';
+                const priorityClass = task.priority === 'high' ? 'status-progress' : (task.priority === 'medium' ? 'status-progress' : 'status-complete');
+                const statusInfo = {
+                    pending: { class: 'status-pending', text: 'Pendiente' },
+                    progress: { class: 'status-progress', text: 'En Progreso' },
+                    complete: { class: 'status-complete', text: 'Completado' }
+                }[task.status];
+
+                const commentsPreview = task.comments.length > 0 
+                    ? task.comments.map(c => `${c.date}: ${c.text}`).join('; ').substring(0, 50) + '...'
+                    : 'Sin comentarios';
+
+                row.innerHTML = `
+                    <td>${task.id}</td>
+                    <td>${task.title}</td>
+                    <td>${task.assignedTo}</td>
+                    <td>${task.area}</td>
+                    <td><span class="status-badge ${priorityClass}">${task.priority.charAt(0).toUpperCase() + task.priority.slice(1)}</span></td>
+                    <td><span class="status-badge ${statusInfo.class}">${statusInfo.text}</span></td>
+                    <td>${commentsPreview}</td>
+                    <td class="actions-cell">
+                        <button class="btn-icon btn-edit" data-entity="tasks" data-id="${task.id}"><i class="fas fa-edit"></i></button>
+                        <button class="btn-icon btn-delete" data-entity="tasks" data-id="${task.id}"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                tasksTableBody.appendChild(row);
+            });
+
+
+
+            // Renderizar tareas en la vista Kanban
+
+            renderKanbanTasks();
+        
+            // Renderizar inventario
+            renderInventory();
+
+            handleActionButtons();
+            updateUIByRole();
+        }
+
+        function renderInventory() {
+            // Renderizar productos
+            const productsTableBody = document.querySelector('.products-table tbody');
+            productsTableBody.innerHTML = '';
+            products.forEach(product => {
+                const row = document.createElement('tr');
+                row.dataset.id = product.id;
+                row.dataset.entity = 'products';
+                
+                let stockStatus = 'stock-ok';
+                let stockText = 'En stock';
+                
+                if (product.stock === 0) {
+                    stockStatus = 'stock-out';
+                    stockText = 'Sin stock';
+                } else if (product.stock <= product.minStock) {
+                    stockStatus = 'stock-low';
+                    stockText = 'Stock bajo';
+                }
+                
+                row.innerHTML = `
+                    <td>${product.id}</td>
+                    <td>${product.name}</td>
+                    <td>${product.description}</td>
+                    <td>${product.stock}</td>
+                    <td>${product.location}</td>
+                    <td><span class="status-badge ${stockStatus}">${stockText}</span></td>
+                    <td class="actions-cell">
+                        <button class="btn-icon btn-edit" data-entity="products" data-id="${product.id}"><i class="fas fa-edit"></i></button>
+                        <button class="btn-icon btn-delete" data-entity="products" data-id="${product.id}"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                productsTableBody.appendChild(row);
+            });
+
+            // Renderizar movimientos
+            const movementsTableBody = document.querySelector('.inventory-table tbody');
+            movementsTableBody.innerHTML = '';
+            movements.forEach(movement => {
+                const row = document.createElement('tr');
+                row.dataset.id = movement.id;
+                row.dataset.entity = 'movements';
+                const typeClass = movement.type === 'entry' ? 'status-entry' : 'status-exit';
+                const typeText = movement.type === 'entry' ? 'Entrada' : 'Salida';
+                
+                row.innerHTML = `
+                    <td>${movement.id}</td>
+                    <td>${movement.productName}</td>
+                    <td>${movement.quantity}</td>
+                    <td><span class="status-badge ${typeClass}">${typeText}</span></td>
+                    <td>${movement.date}</td>
+                    <td>${movement.responsible}</td>
+                    <td>${movement.location}</td>
+                    <td>${movement.comments}</td>
+                    <td class="actions-cell">
+                        <button class="btn-icon btn-edit" data-entity="movements" data-id="${movement.id}"><i class="fas fa-edit"></i></button>
+                        <button class="btn-icon btn-delete" data-entity="movements" data-id="${movement.id}"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                movementsTableBody.appendChild(row);
+            });
+        }
+
+        function renderKanbanTasks() {
+            const pendingColumn = document.getElementById('pending-column');
+            const progressColumn = document.getElementById('progress-column');
+            const completeColumn = document.getElementById('complete-column');
+            
+            // Limpiar columnas existentes
+            pendingColumn.querySelectorAll('.task-card').forEach(card => card.remove());
+            progressColumn.querySelectorAll('.task-card').forEach(card => card.remove());
+            completeColumn.querySelectorAll('.task-card').forEach(card => card.remove());
+
+            tasks.forEach(task => {
+                const taskCard = document.createElement('div');
+                taskCard.className = 'task-card';
+                taskCard.draggable = true;
+                taskCard.dataset.id = task.id;
+                taskCard.dataset.entity = 'tasks';
+                
+                const priorityText = task.priority.charAt(0).toUpperCase() + task.priority.slice(1);
+                
+                taskCard.innerHTML = `
+                    <div class="task-id">ID: ${task.id}</div>
+                    <div class="task-title">${task.title}</div>
+                    <div class="task-description">${task.description}</div>
+                    <div class="task-meta">
+                        <span><i class="fas fa-user"></i> ${task.assignedTo}</span>
+                        <span><i class="fas fa-calendar"></i> ${task.area}</span>
+                        <span><i class="fas fa-flag"></i> ${priorityText}</span>
+                        <span><i class="fas fa-clock"></i> ${task.status === 'complete' ? 'Completado' : 'En Progreso'}</span>
+                    </div>
+                    <div class="task-comments">
+                        <h4>Comentarios:</h4>
+                        ${task.comments.length > 0 ? 
+                            task.comments.map(comment => `
+                                <div class="comment-item">
+                                    <div class="comment-date">${comment.date}</div>
+                                    <div class="comment-text">${comment.text}</div>
+                                </div>
+                            `).join('') 
+                            : '<div class="comment-item">No hay comentarios</div>'
+                        }
+                    </div>
+                    <div class="task-actions">
+                        <button class="btn-move" data-id="${task.id}" data-entity="tasks">Mover</button>
+                        <button class="btn-edit-task" data-entity="tasks" data-id="${task.id}"><i class="fas fa-edit"></i></button>
+                        <button class="btn-comment-task" data-entity="tasks" data-id="${task.id}"><i class="fas fa-comment"></i></button>
+                        <button class="btn-delete-task" data-entity="tasks" data-id="${task.id}"><i class="fas fa-trash"></i></button>
+                    </div>
+                `;
+
+                // Añadir la tarjeta a la columna correspondiente
+                if (task.status === 'pending') {
+                    pendingColumn.appendChild(taskCard);
+                } else if (task.status === 'progress') {
+                    progressColumn.appendChild(taskCard);
+                } else if (task.status === 'complete') {
+                    completeColumn.appendChild(taskCard);
+                }
+
+                // Eventos de arrastrar y soltar
+                taskCard.addEventListener('dragstart', e => {
+                    e.dataTransfer.setData('text/plain', task.id);
+                });
+            });
+
+            // Configurar eventos para las columnas (arrastrar y soltar)
+            document.querySelectorAll('.kanban-column').forEach(column => {
+                column.addEventListener('dragover', e => {
+                    e.preventDefault();
+                    column.classList.add('drag-over');
+                });
+                column.addEventListener('dragleave', () => {
+                    column.classList.remove('drag-over');
+                });
+                column.addEventListener('drop', e => {
+                    e.preventDefault();
+                    column.classList.remove('drag-over');
+                    const taskId = e.dataTransfer.getData('text/plain');
+                    const taskIndex = tasks.findIndex(t => t.id === taskId);
+                    if (taskIndex !== -1) {
+                        const newStatus = column.id.replace('-column', '');
+                        // Registrar el cambio de estado
+                        tasks[taskIndex].status = newStatus;
+                        tasks[taskIndex].statusHistory.push({
+                            status: newStatus,
+                            timestamp: new Date().toISOString()
+                        });
+                        renderKanbanTasks();
+                    }
+                });
+            });
+
+            // Asignar eventos a los botones de las tarjetas
+            document.querySelectorAll('.task-actions .btn-move').forEach(btn => {
+                const taskId = btn.dataset.id;
+                btn.onclick = () => openAssignTaskModal(taskId);
+            });
+            
+            document.querySelectorAll('.task-actions .btn-edit-task').forEach(btn => {
+                const taskId = btn.dataset.id;
+                btn.onclick = () => openEditModal('tasks', taskId);
+            });
+            
+            document.querySelectorAll('.task-actions .btn-comment-task').forEach(btn => {
+                const taskId = btn.dataset.id;
+                btn.onclick = () => openCommentModal(taskId);
+            });
+            
+            document.querySelectorAll('.task-actions .btn-delete-task').forEach(btn => {
+                const taskId = btn.dataset.id;
+                btn.onclick = () => handleDelete('tasks', taskId);
+            });
+
+            // Actualizar la UI según el rol
+            updateUIByRole();
+        }
+        
+        function getStatusText(status) {
+            const statusMap = {
+                'pending': 'Pendiente',
+                'progress': 'En Progreso',
+                'complete': 'Completado'
+            };
+            return statusMap[status] || status;
+        }
+        
+        function populateUserGroups() {
+            const userGroupsSelect = document.getElementById('userGroups');
+            const groupMembersSelect = document.getElementById('groupMembers');
+            if (userGroupsSelect) {
+                userGroupsSelect.innerHTML = '';
+                groups.forEach(group => {
+                    const option = document.createElement('option');
+                    option.value = group.id;
+                    option.textContent = group.name;
+                    userGroupsSelect.appendChild(option);
+                });
+            }
+            if (groupMembersSelect) {
+                groupMembersSelect.innerHTML = '';
+                users.forEach(user => {
+                    const option = document.createElement('option');
+                    option.value = user.id;
+                    option.textContent = user.name;
+                    groupMembersSelect.appendChild(option);
+                });
+            }
+        }
+        
+        document.getElementById('permissionsForm')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const userId = document.getElementById('permissionsUserId').value;
+            const user = users.find(u => u.id === userId);
+            
+            if (user) {
+                const selectedTabs = Array.from(document.querySelectorAll('#tabsPermissions input[name="tab"]:checked')).map(cb => cb.value);
+                const selectedEditPermissions = Array.from(document.querySelectorAll('#editPermissions input[name="canEdit"]:checked')).map(cb => cb.value);
+        
+                user.permissions.tabs = selectedTabs;
+                availableEditPermissions.forEach(perm => {
+                    user.permissions.canEdit[perm.id] = selectedEditPermissions.includes(perm.id);
+                });
+        
+                showNotification('Permisos actualizados exitosamente');
+                updateUIByRole();
+                renderContent();
+                closeModal('managePermissionsModal');
+            }
+        });
+        
+        document.getElementById('addTaskBtn')?.addEventListener('click', () => {
+            document.getElementById('taskId').value = '';
+            document.getElementById('taskTechnicianGroup').style.display = 'none';
+            document.getElementById('taskStatusGroup').style.display = 'none';
+            openModal('addTaskModal');
+        });
+
+        document.getElementById('addProductBtn')?.addEventListener('click', () => {
+            document.getElementById('productId').value = '';
+            openModal('addProductModal');
+        });
+
+        document.getElementById('addMovementBtn')?.addEventListener('click', () => {
+            document.getElementById('movementId').value = '';
+            openModal('addMovementModal');
+        });
+
+        document.getElementById('addCameraBtn')?.addEventListener('click', () => openModal('addCameraModal'));
+        document.getElementById('addProjectBtn')?.addEventListener('click', () => openModal('addProjectModal'));
+        document.getElementById('addReportBtn')?.addEventListener('click', () => openModal('addReportModal'));
+        document.getElementById('addUserBtn')?.addEventListener('click', () => {
+            document.getElementById('userId').value = '';
+            document.getElementById('userPassword').required = true;
+            openModal('addUserModal');
+        });
+        document.getElementById('addGroupBtn')?.addEventListener('click', () => {
+            document.getElementById('groupId').value = '';
+            openModal('addGroupModal');
+        });
+        
+        document.querySelectorAll('.close-btn, .btn-cancel').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const modal = this.closest('.modal');
+                if (modal) {
+                    closeModal(modal.id);
+                }
+            });
+        });
+        
+        window.addEventListener('click', function(event) {
+            if (event.target.classList.contains('modal')) {
+                closeModal(event.target.id);
+            }
+        });
+        
+        document.getElementById('userForm')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const userId = document.getElementById('userId').value;
+            const name = document.getElementById('userName').value;
+            const username = document.getElementById('userUsername').value;
+            const password = document.getElementById('userPassword').value;
+            const role = document.getElementById('userRole').value;
+            const selectedGroups = Array.from(document.getElementById('userGroups').selectedOptions).map(opt => opt.value);
+            
+            if (userId) {
+                const userIndex = users.findIndex(u => u.id === userId);
+                if (userIndex !== -1) {
+                    users[userIndex].name = name;
+                    users[userIndex].username = username;
+                    users[userIndex].role = role;
+                    users[userIndex].groups = selectedGroups;
+                    if (password) {
+                        users[userIndex].password = password;
+                    }
+                    showNotification('Usuario actualizado exitosamente');
+                }
+            } else {
+                const newUserId = generateId('U');
+                const newUser = {
+                    id: newUserId,
+                    name,
+                    username,
+                    password,
+                    role,
+                    groups: selectedGroups,
+                    status: 'active',
+                    permissions: { tabs: ['daily-tasks', 'dashboard', 'inventory'], canEdit: { projects: false, cameras: false, tasks: true, reports: false, users: false, groups: false, permissions: false, inventory: true } }
+                };
+                users.push(newUser);
+                showNotification('Usuario agregado exitosamente');
+            }
+        
+            renderContent();
+            populateUserGroups();
+            closeModal('addUserModal');
+        });
+        
+        document.getElementById('groupForm')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const groupId = document.getElementById('groupId').value;
+            const name = document.getElementById('groupName').value;
+            const description = document.getElementById('groupDescription').value;
+            const selectedMembers = Array.from(document.getElementById('groupMembers').selectedOptions).map(opt => opt.value);
+            
+            if (groupId) {
+                const groupIndex = groups.findIndex(g => g.id === groupId);
+                if (groupIndex !== -1) {
+                    groups[groupIndex].name = name;
+                    groups[groupIndex].description = description;
+                    groups[groupIndex].members = selectedMembers;
+                    showNotification('Grupo actualizado exitosamente');
+                }
+            } else {
+                const newGroupId = generateId('G');
+                const newGroup = {
+                    id: newGroupId,
+                    name,
+                    description,
+                    members: selectedMembers
+                };
+                groups.push(newGroup);
+                showNotification('Grupo creado exitosamente');
+            }
+            
+            renderContent();
+            populateUserGroups();
+            closeModal('addGroupModal');
+        });
+        
+        document.getElementById('projectForm')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const projectId = document.getElementById('projectId').value;
+            const title = document.getElementById('projectTitle').value;
+            const description = document.getElementById('projectDescription').value;
+            const startDate = document.getElementById('projectStartDate').value;
+            const endDate = document.getElementById('projectEndDate').value;
+            const progress = document.getElementById('projectProgress').value;
+            const status = document.getElementById('projectStatus').value;
+            
+            let cardClass = '';
+            if (status === 'progress') cardClass = 'card-1';
+            else if (status === 'complete') cardClass = 'card-2';
+            else if (status === 'pending') cardClass = 'card-4';
+            
+            let icon = '';
+            if (title.includes('CCTV') || title.includes('cámaras')) {
+                icon = 'fa-video';
+            } else if (title.includes('Pantallas')) {
+                icon = 'fa-tv';
+            } else if (title.includes('Sonido')) {
+                icon = 'fa-volume-up';
+            } else {
+                icon = 'fa-project-diagram';
+            }
+
+            if (projectId) {
+                const projectIndex = projects.findIndex(p => p.id === projectId);
+                if (projectIndex !== -1) {
+                    projects[projectIndex] = {
+                        ...projects[projectIndex],
+                        title,
+                        description,
+                        startDate,
+                        endDate,
+                        progress: parseInt(progress),
+                        status,
+                        cardClass,
+                        icon
+                    };
+                    showNotification('Proyecto actualizado exitosamente');
+                }
+            } else {
+                const newProjectId = generateId('P');
+                const newProject = {
+                    id: newProjectId,
+                    title,
+                    description,
+                    startDate,
+                    endDate,
+                    progress: parseInt(progress),
+                    status,
+                    cardClass,
+                    icon
+                };
+                projects.push(newProject);
+                showNotification('Proyecto agregado exitosamente');
+            }
+            
+            renderContent();
+            closeModal('addProjectModal');
+        });
+
+        document.getElementById('productForm')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const productId = document.getElementById('productId').value;
+            const name = document.getElementById('productName').value;
+            const description = document.getElementById('productDescription').value;
+            const stock = parseInt(document.getElementById('productStock').value);
+            const location = document.getElementById('productLocation').value;
+            const minStock = parseInt(document.getElementById('productMinStock').value) || 0;
+            
+            if (productId) {
+                // Actualizar producto existente
+                const productIndex = products.findIndex(p => p.id === productId);
+                if (productIndex !== -1) {
+                    products[productIndex] = {
+                        ...products[productIndex],
+                        name,
+                        description,
+                        stock,
+                        location,
+                        minStock
+                    };
+                    showNotification('Producto actualizado exitosamente');
+                }
+            } else {
+                // Nuevo producto
+                const newProductId = generateId('PRD');
+                const newProduct = {
+                    id: newProductId,
+                    name,
+                    description,
+                    stock,
+                    location,
+                    minStock
+                };
+                products.push(newProduct);
+                showNotification('Producto agregado exitosamente');
+            }
+            
+            renderInventory();
+            closeModal('addProductModal');
+        });
+
+        document.getElementById('movementForm')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const movementId = document.getElementById('movementId').value;
+            const productId = document.getElementById('movementProduct').value;
+            const quantity = parseInt(document.getElementById('movementQuantity').value);
+            const type = document.getElementById('movementType').value;
+            const date = document.getElementById('movementDate').value;
+            const responsible = document.getElementById('movementResponsible').value;
+            const location = document.getElementById('movementLocation').value;
+            const comments = document.getElementById('movementComments').value;
+            
+            // Obtener el producto
+            const product = products.find(p => p.id === productId);
+            if (!product) {
+                showNotification('Producto no encontrado', 'error');
+                return;
+            }
+            
+            // Verificar stock suficiente para salidas
+            if (type === 'exit' && product.stock < quantity) {
+                showNotification('Stock insuficiente para realizar esta salida', 'error');
+                return;
+            }
+            
+            if (movementId) {
+                // Actualizar movimiento existente
+                const movementIndex = movements.findIndex(m => m.id === movementId);
+                if (movementIndex !== -1) {
+                    // Revertir el movimiento anterior
+                    const oldMovement = movements[movementIndex];
+                    if (oldMovement.type === 'entry') {
+                        product.stock -= oldMovement.quantity;
+                    } else {
+                        product.stock += oldMovement.quantity;
+                    }
+                    
+                    // Aplicar el nuevo movimiento
+                    if (type === 'entry') {
+                        product.stock += quantity;
+                    } else {
+                        product.stock -= quantity;
+                    }
+                    
+                    movements[movementIndex] = {
+                        ...movements[movementIndex],
+                        product: productId,
+                        productName: product.name,
+                        quantity,
+                        type,
+                        date,
+                        responsible,
+                        location,
+                        comments
+                    };
+                    showNotification('Movimiento actualizado exitosamente');
+                }
+            } else {
+                // Nuevo movimiento
+                const newMovementId = generateId('MOV');
+                
+                // Actualizar stock del producto
+                if (type === 'entry') {
+                    product.stock += quantity;
+                } else {
+                    product.stock -= quantity;
+                }
+                
+                const newMovement = {
+                    id: newMovementId,
+                    product: productId,
+                    productName: product.name,
+                    quantity,
+                    type,
+                    date,
+                    responsible,
+                    location,
+                    comments
+                };
+                movements.push(newMovement);
+                showNotification('Movimiento registrado exitosamente');
+            }
+            
+            renderInventory();
+            closeModal('addMovementModal');
+        });
+
+        document.getElementById('taskForm')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const taskId = document.getElementById('taskId').value;
+            const title = document.getElementById('taskTitle').value;
+            const description = document.getElementById('taskDescription').value;
+            const area = document.getElementById('taskArea').value;
+            const requester = document.getElementById('taskRequester').value;
+            const priority = document.getElementById('taskPriority').value;
+            const assignedTo = document.getElementById('taskTechnician').value || 'Sin asignar';
+            const status = document.getElementById('taskStatus').value || 'pending';
+
+            if (taskId) {
+                // Actualizar tarea existente
+                const taskIndex = tasks.findIndex(t => t.id === taskId);
+                if (taskIndex !== -1) {
+                    // Si el estado cambió, registrar en el historial
+                    if (tasks[taskIndex].status !== status) {
+                        tasks[taskIndex].statusHistory.push({
+                            status: status,
+                            timestamp: new Date().toISOString()
+                        });
+                    }
+                    tasks[taskIndex] = {
+                        ...tasks[taskIndex],
+                        title,
+                        description,
+                        area,
+                        requester,
+                        priority,
+                        assignedTo,
+                        status
+                    };
+                    showNotification('Tarea actualizada exitosamente');
+                }
+            } else {
+                // Nueva tarea
+                const newTaskId = `T-${Date.now().toString().slice(-6)}`;
+                const now = new Date();
+                const createdAt = now.toISOString();
+                const newTask = {
+                    id: newTaskId,
+                    title,
+                    description,
+                    area,
+                    requester,
+                    assignedTo,
+                    priority,
+                    status,
+                    createdAt,
+                    statusHistory: [
+                        { status: status, timestamp: createdAt }
+                    ],
+                    comments: []
+                };
+                tasks.push(newTask);
+                showNotification('Tarea agregada exitosamente');
+            }
+            renderContent();
+            closeModal('addTaskModal');
+        });
+        
+        document.getElementById('toggleViewBtn')?.addEventListener('click', function() {
+            const tableView = document.querySelector('.daily-tasks-table-container');
+            const kanbanView = document.querySelector('.kanban-board');
+            
+            if (tableView.style.display === 'none') {
+                tableView.style.display = 'block';
+                kanbanView.style.display = 'none';
+                this.innerHTML = '<i class="fas fa-exchange-alt"></i> Vista Kanban';
+            } else {
+                tableView.style.display = 'none';
+                kanbanView.style.display = 'flex';
+                this.innerHTML = '<i class="fas fa-exchange-alt"></i> Vista Tabla';
+            }
+        });
+        
+        function openAssignTaskModal(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+        
+            const modal = document.getElementById('assignTaskModal');
+            document.getElementById('assignTaskId').value = taskId;
+            document.getElementById('assignTaskTitle').value = task.title;
+            document.getElementById('assignTaskStatus').value = task.status;
+            
+            const technicianSelect = document.getElementById('assignTaskTechnician');
+            technicianSelect.innerHTML = '<option value="">Seleccionar técnico</option>';
+        
+            const techniciansGroup = groups.find(g => g.name === 'Técnicos');
+            if (techniciansGroup) {
+                const technicians = users.filter(u => techniciansGroup.members.includes(u.id));
+                technicians.forEach(tech => {
+                    const option = document.createElement('option');
+                    option.value = tech.name;
+                    option.textContent = tech.name;
+                    if (task.assignedTo === tech.name) {
+                        option.selected = true;
+                    }
+                    technicianSelect.appendChild(option);
+                });
+            }
+
+            openModal('assignTaskModal');
+        }
+
+        document.getElementById('assignTaskForm')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+        
+            const taskId = document.getElementById('assignTaskId').value;
+            const assignedTo = document.getElementById('assignTaskTechnician').value;
+            const newStatus = document.getElementById('assignTaskStatus').value;
+            const comments = document.getElementById('assignTaskComments').value;
+        
+            const task = tasks.find(t => t.id === taskId);
+            if (task) {
+                // Si el estado cambió, registrar en el historial
+                if (task.status !== newStatus) {
+                    task.statusHistory.push({
+                        status: newStatus,
+                        timestamp: new Date().toISOString()
+                    });
+                }
+                task.assignedTo = assignedTo;
+                task.status = newStatus;
+                if (comments) {
+                    task.comments.push({ date: new Date().toLocaleDateString(), text: comments });
+                }
+                showNotification('Tarea actualizada exitosamente');
+                renderContent();
+            }
+        
+            closeModal('assignTaskModal');
+        });
+
+        function openCommentModal(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+            
+            document.getElementById('commentTaskId').value = taskId;
+            document.getElementById('commentText').value = '';
+            openModal('addCommentModal');
+        }
+
+        document.getElementById('commentForm')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const taskId = document.getElementById('commentTaskId').value;
+            const commentText = document.getElementById('commentText').value;
+            
+            const task = tasks.find(t => t.id === taskId);
+            if (task) {
+                const newComment = {
+                    date: new Date().toLocaleDateString(),
+                    text: commentText
+                };
+                task.comments.push(newComment);
+                showNotification('Comentario agregado exitosamente');
+                renderContent();
+            }
+            
+            closeModal('addCommentModal');
+        });
+        
+        function isAdmin() {
+            return currentUserRole === 'admin';
+        }
+
+        function isOperator() {
+            return currentUserRole === 'operator';
+        }
+        
+        function updateUIByRole() {
+            const allTabs = document.querySelectorAll('.tabs .tab-button');
+            
+            allTabs.forEach(tab => {
+                const tabId = tab.dataset.tab;
+                if (currentUserPermissions.tabs && currentUserPermissions.tabs.includes(tabId)) {
+                    tab.style.display = '';
+                } else {
+                    tab.style.display = 'none';
+                }
+            });
+
+            const activeTabButton = document.querySelector('.tab-button.active');
+            if (activeTabButton && !currentUserPermissions.tabs.includes(activeTabButton.dataset.tab)) {
+                const firstAllowedTab = document.querySelector('.tab-button[style*="display:"]:not([style*="display: none"])');
+                if (firstAllowedTab) {
+                    firstAllowedTab.click();
+                }
+            }
+
+            const canEditPermissions = currentUserPermissions.canEdit || {};
+
+            document.querySelectorAll('[data-id]').forEach(container => {
+                const entity = container.dataset.entity;
+                
+                const editBtn = container.querySelector('.btn-edit');
+                if (editBtn) {
+                    editBtn.style.display = canEditPermissions[entity] ? '' : 'none';
+                }
+                
+                const deleteBtn = container.querySelector('.btn-delete');
+                if (deleteBtn) {
+                    deleteBtn.style.display = canEditPermissions[entity] ? '' : 'none';
+                }
+                
+                const permissionsBtn = container.querySelector('.btn-permissions');
+                if (permissionsBtn) {
+                    permissionsBtn.style.display = canEditPermissions['permissions'] ? '' : 'none';
+                }
+                
+                const addBtn = document.getElementById(`add${entity.charAt(0).toUpperCase() + entity.slice(1)}Btn`);
+                if (addBtn) {
+                    addBtn.style.display = canEditPermissions[entity] ? '' : 'none';
+                }
+            });
+
+            const addTaskBtn = document.getElementById('addTaskBtn');
+            if (addTaskBtn) {
+                addTaskBtn.style.display = canEditPermissions['tasks'] ? '' : 'none';
+            }
+            
+            const addProductBtn = document.getElementById('addProductBtn');
+            if (addProductBtn) {
+                addProductBtn.style.display = canEditPermissions['inventory'] ? '' : 'none';
+            }
+            
+            const addMovementBtn = document.getElementById('addMovementBtn');
+            if (addMovementBtn) {
+                addMovementBtn.style.display = canEditPermissions['inventory'] ? '' : 'none';
+            }
+        }
+        
+        document.getElementById('loginForm')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            const user = users.find(u => u.username === username && u.password === password);
+            
+            if (user) {
+                currentUserRole = user.role;
+                currentUserPermissions = user.permissions;
+                document.body.classList.remove('login-mode');
+                document.getElementById('loginScreen').style.display = 'none';
+                document.querySelector('.main-app').classList.add('active');
+                
+                document.querySelector('.user-name').textContent = user.name;
+                document.querySelector('.user-role').textContent = user.role.charAt(0).toUpperCase() + user.role.slice(1);
+                document.querySelector('.user-avatar').textContent = user.name.charAt(0);
+                
+                updateUIByRole();
+                renderContent();
+                showNotification('Inicio de sesión exitoso');
+            } else {
+                const errorMessage = document.getElementById('errorMessage');
+                errorMessage.textContent = 'Usuario o contraseña incorrectos';
+                errorMessage.classList.add('show');
+                setTimeout(() => {
+                    errorMessage.classList.remove('show');
+                }, 3000);
+            }
+        });
+        
+        document.querySelector('.logout-btn')?.addEventListener('click', function() {
+            document.body.classList.add('login-mode');
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.querySelector('.main-app').classList.remove('active');
+            document.getElementById('loginForm')?.reset();
+            currentUserRole = '';
+            currentUserPermissions = {};
+            showNotification('Sesión cerrada correctamente');
+        });
+        
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.addEventListener('click', () => {
+                document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                
+                button.classList.add('active');
+                
+                const tabId = button.dataset.tab;
+                document.getElementById(`tab-${tabId}`).classList.add('active');
+                
+                if (tabId === 'daily-tasks') {
+                    const toggleViewBtn = document.getElementById('toggleViewBtn');
+                    const isKanban = toggleViewBtn && toggleViewBtn.textContent.includes('Vista Tabla');
+                    document.querySelector('.daily-tasks-table-container').style.display = isKanban ? 'none' : 'block';
+                    document.querySelector('.kanban-board').style.display = isKanban ? 'flex' : 'none';
+                    renderKanbanTasks();
+                }
+            });
+        });
+        
+        document.querySelector('.theme-toggle')?.addEventListener('click', function() {
+            document.body.classList.toggle('dark-mode');
+            
+            if (document.body.classList.contains('dark-mode')) {
+                this.innerHTML = '<i class="fas fa-sun"></i> Modo Claro';
+            } else {
+                this.innerHTML = '<i class="fas fa-moon"></i> Modo Oscuro';
+            }
+        });
+        
+        document.querySelector('.user-menu-btn')?.addEventListener('click', function() {
+            document.querySelector('.user-dropdown').classList.toggle('show');
+        });
+        
+        window.addEventListener('click', function(event) {
+            if (!event.target.matches('.user-menu-btn') && !event.target.closest('.user-menu')) {
+                document.querySelector('.user-dropdown')?.classList.remove('show');
+            }
+        });
+        
+        document.querySelectorAll('.users-tab-button').forEach(button => {
+            button.addEventListener('click', () => {
+                document.querySelectorAll('.users-tab-button').forEach(btn => btn.classList.remove('active'));
+                document.querySelectorAll('.users-tab-content').forEach(content => content.classList.remove('active'));
+                
+                button.classList.add('active');
+                
+                const index = Array.from(document.querySelectorAll('.users-tab-button')).indexOf(button);
+                document.querySelectorAll('.users-tab-content')[index].classList.add('active');
+            });
+        });
+        
+        // Funciones de exportación
+
+        function exportToCSV(data, filename) {
+            let csv = [];
+            let headers = Object.keys(data[0]);
+            csv.push(headers.join(','));
+            
+            data.forEach(obj => {
+                let values = headers.map(header => {
+                    let value = obj[header];
+                    // Escapar comillas y manejar valores que contienen comas
+                    if (typeof value === 'string' && (value.includes(',') || value.includes('"'))) {
+                        value = `"${value.replace(/"/g, '""')}"`;
+                    }
+                    return value;
+                });
+                csv.push(values.join(','));
+            });
+            
+            let csvContent = csv.join('\n');
+            let blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            let url = URL.createObjectURL(blob);
+            let link = document.createElement('a');
+            link.setAttribute('href', url);
+            link.setAttribute('download', filename);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+        
+        function exportTasks() {
+            // Preparar datos para exportar
+            const exportData = tasks.map(task => ({
+                ID: task.id,
+                Título: task.title,
+                Descripción: task.description,
+                AsignadoA: task.assignedTo,
+                Área: task.area,
+                Solicitante: task.requester,
+                Prioridad: task.priority,
+                Estado: task.status,
+                FechaCreación: new Date(task.createdAt).toLocaleString(),
+                HistorialEstados: task.statusHistory.map(h => 
+                    `${getStatusText(h.status)}: ${new Date(h.timestamp).toLocaleString()}`
+                ).join('; '),
+                Comentarios: task.comments.map(c => `${c.date}: ${c.text}`).join('; ')
+            }));
+            
+            exportToCSV(exportData, 'tareas.csv');
+            showNotification('Tareas exportadas exitosamente');
+        }
+        
+        function exportProjects() {
+            const exportData = projects.map(project => ({
+                ID: project.id,
+                Título: project.title,
+                Descripción: project.description,
+                FechaInicio: project.startDate,
+                FechaFin: project.endDate,
+                Progreso: `${project.progress}%`,
+                Estado: project.status
+            }));
+            
+            exportToCSV(exportData, 'proyectos.csv');
+            showNotification('Proyectos exportados exitosamente');
+        }
+        
+        function exportCameras() {
+            const exportData = cameras.map(camera => ({
+                ID: camera.id,
+                Ubicación: camera.location,
+                Modelo: camera.model,
+                IP: camera.ip,
+                Estado: camera.status,
+                ÚltimoMantenimiento: camera.lastMaintenance || 'N/A'
+            }));
+            
+            exportToCSV(exportData, 'cámaras.csv');
+            showNotification('Cámaras exportadas exitosamente');
+        }
+        
+        function exportInventory() {
+            // Exportar productos
+            const productsData = products.map(product => ({
+                ID: product.id,
+                Producto: product.name,
+                Descripción: product.description,
+                Stock: product.stock,
+                Ubicación: product.location,
+                StockMínimo: product.minStock
+            }));
+            
+            exportToCSV(productsData, 'productos.csv');
+            
+            // Exportar movimientos
+            const movementsData = movements.map(movement => ({
+                ID: movement.id,
+                Producto: movement.productName,
+                Cantidad: movement.quantity,
+                Tipo: movement.type === 'entry' ? 'Entrada' : 'Salida',
+                Fecha: movement.date,
+                Responsable: movement.responsible,
+                Ubicación: movement.location,
+                Comentarios: movement.comments
+            }));
+            
+            exportToCSV(movementsData, 'movimientos_inventario.csv');
+            
+            showNotification('Inventario exportado exitosamente');
+        }
+        
+        function generateInventoryReport() {
+            // Generar PDF con jsPDF
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Título
+            doc.setFontSize(18);
+            doc.text('Reporte de Inventario', 105, 15, { align: 'center' });
+            
+            // Fecha de generación
+            doc.setFontSize(10);
+            doc.text(`Generado: ${new Date().toLocaleString()}`, 105, 25, { align: 'center' });
+            
+            // Tabla de productos
+            doc.setFontSize(14);
+            doc.text('Productos en Stock:', 20, 40);
+            
+            let yPosition = 50;
+            products.forEach(product => {
+                if (yPosition > 270) {
+                    doc.addPage();
+                    yPosition = 20;
+                }
+                
+                doc.setFontSize(10);
+                doc.text(`ID: ${product.id}`, 20, yPosition);
+                doc.text(`Producto: ${product.name}`, 20, yPosition + 5);
+                doc.text(`Descripción: ${product.description}`, 20, yPosition + 10);
+                doc.text(`Stock: ${product.stock}`, 20, yPosition + 15);
+                doc.text(`Ubicación: ${product.location}`, 20, yPosition + 20);
+                doc.text(`Stock Mínimo: ${product.minStock}`, 20, yPosition + 25);
+                
+                yPosition += 35;
+            });
+            
+            // Tabla de movimientos
+            doc.addPage();
+            yPosition = 20;
+            doc.setFontSize(14);
+            doc.text('Movimientos de Inventario:', 20, yPosition);
+            
+            yPosition += 20;
+            movements.forEach(movement => {
+                if (yPosition > 270) {
+                    doc.addPage();
+                    yPosition = 20;
+                }
+                
+                doc.setFontSize(10);
+                doc.text(`ID: ${movement.id}`, 20, yPosition);
+                doc.text(`Producto: ${movement.productName}`, 20, yPosition + 5);
+                doc.text(`Cantidad: ${movement.quantity}`, 20, yPosition + 10);
+                doc.text(`Tipo: ${movement.type === 'entry' ? 'Entrada' : 'Salida'}`, 20, yPosition + 15);
+                doc.text(`Fecha: ${movement.date}`, 20, yPosition + 20);
+                doc.text(`Responsable: ${movement.responsible}`, 20, yPosition + 25);
+                doc.text(`Ubicación: ${movement.location}`, 20, yPosition + 30);
+                doc.text(`Comentarios: ${movement.comments}`, 20, yPosition + 35);
+                
+                yPosition += 45;
+            });
+            
+            // Resumen de inventario
+            doc.addPage();
+            yPosition = 20;
+            doc.setFontSize(14);
+            doc.text('Resumen de Inventario', 105, yPosition, { align: 'center' });
+            
+            yPosition += 20;
+            doc.setFontSize(12);
+            
+            // Productos con stock bajo
+            const lowStockProducts = products.filter(p => p.stock <= p.minStock && p.stock > 0);
+            if (lowStockProducts.length > 0) {
+                doc.text('Productos con Stock Bajo:', 20, yPosition);
+                yPosition += 10;
+                
+                lowStockProducts.forEach(product => {
+                    doc.text(`${product.name}: ${product.stock} (Mínimo: ${product.minStock})`, 20, yPosition);
+                    yPosition += 8;
+                });
+                
+                yPosition += 10;
+            }
+            
+            // Productos sin stock
+            const outOfStockProducts = products.filter(p => p.stock === 0);
+            if (outOfStockProducts.length > 0) {
+                doc.text('Productos Sin Stock:', 20, yPosition);
+                yPosition += 10;
+                
+                outOfStockProducts.forEach(product => {
+                    doc.text(`${product.name}`, 20, yPosition);
+                    yPosition += 8;
+                });
+            }
+            
+            doc.save('reporte_inventario.pdf');
+            showNotification('Reporte de inventario generado exitosamente');
+        }
+        
+        function exportReports() {
+            // Generar PDF con jsPDF
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Título
+            doc.setFontSize(18);
+            doc.text('Reporte de Tareas', 105, 15, { align: 'center' });
+            
+            // Fecha de generación
+            doc.setFontSize(10);
+            doc.text(`Generado: ${new Date().toLocaleString()}`, 105, 25, { align: 'center' });
+            
+            // Tabla de tareas
+            doc.setFontSize(12);
+            doc.text('Tareas:', 20, 40);
+            
+            let yPosition = 50;
+            tasks.forEach(task => {
+                if (yPosition > 270) {
+                    doc.addPage();
+                    yPosition = 20;
+                }
+                
+                doc.setFontSize(10);
+                doc.text(`ID: ${task.id}`, 20, yPosition);
+                doc.text(`Título: ${task.title}`, 20, yPosition + 5);
+                doc.text(`Asignado a: ${task.assignedTo}`, 20, yPosition + 10);
+                doc.text(`Estado: ${getStatusText(task.status)}`, 20, yPosition + 15);
+                doc.text(`Fecha Creación: ${new Date(task.createdAt).toLocaleString()}`, 20, yPosition + 20);
+                
+                // Agregar comentarios
+                if (task.comments.length > 0) {
+                    doc.text(`Comentarios: ${task.comments.map(c => c.text).join('; ')}`, 20, yPosition + 25);
+                }
+                
+                yPosition += 35;
+            });
+            
+            doc.save('reporte_tareas.pdf');
+            showNotification('Reporte PDF generado exitosamente');
+        }
+        
+        function exportReportsToExcel() {
+            // Similar a exportToCSV pero con formato Excel
+            exportTasks();
+            showNotification('Reporte Excel generado exitosamente');
+        }
+        
+        function filterReports() {
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            const technician = document.getElementById('technician').value;
+            const taskStatus = document.getElementById('taskStatusFilter').value;
+            
+            let filteredTasks = tasks;
+            
+            // Filtrar por fechas
+            if (startDate) {
+                filteredTasks = filteredTasks.filter(task => 
+                    new Date(task.createdAt) >= new Date(startDate)
+                );
+            }
+            
+            if (endDate) {
+                filteredTasks = filteredTasks.filter(task => 
+                    new Date(task.createdAt) <= new Date(endDate + 'T23:59:59')
+                );
+            }
+            
+            // Filtrar por técnico
+            if (technician) {
+                filteredTasks = filteredTasks.filter(task => 
+                    task.assignedTo === technician
+                );
+            }
+            
+            // Filtrar por estado
+            if (taskStatus) {
+                filteredTasks = filteredTasks.filter(task => 
+                    task.status === taskStatus
+                );
+            }
+            
+            // Renderizar las tareas filtradas en la tabla de reportes
+            const reportsTableBody = document.querySelector('.reports-table tbody');
+            reportsTableBody.innerHTML = '';
+            
+            filteredTasks.forEach(task => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${task.id}</td>
+                    <td>${task.title}</td>
+                    <td>${task.assignedTo}</td>
+                    <td>${new Date(task.createdAt).toLocaleDateString()}</td>
+                    <td>${calculateTimeSpent(task)}</td>
+                    <td><span class="status-badge status-${task.status}">${getStatusText(task.status)}</span></td>
+                    <td>${task.comments.map(c => c.text).join('; ')}</td>
+                    <td class="actions-cell">
+                        <button class="btn-icon btn-edit" data-entity="reports" data-id="${task.id}"><i class="fas fa-edit"></i></button>
+                        <button class="btn-icon btn-delete" data-entity="reports" data-id="${task.id}"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                reportsTableBody.appendChild(row);
+            });
+            
+            // Asignar eventos a los botones
+            handleActionButtons();
+            
+            showNotification(`Se encontraron ${filteredTasks.length} tareas con los filtros aplicados`);
+        }
+        
+        function calculateTimeSpent(task) {
+            if (task.statusHistory.length < 2) return 'N/A';
+            
+            let totalTime = 0;
+            for (let i = 1; i < task.statusHistory.length; i++) {
+                const start = new Date(task.statusHistory[i-1].timestamp);
+                const end = new Date(task.statusHistory[i].timestamp);
+                totalTime += (end - start) / (1000 * 60 * 60); // Convertir a horas
+            }
+            
+            return `${totalTime.toFixed(2)} horas`;
+        }
+        
+        window.addEventListener('load', function() {
+            const taskStatusCtx = document.getElementById('taskStatusChart');
+            if (taskStatusCtx) {
+                new Chart(taskStatusCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Pendiente', 'En Progreso', 'Completado'],
+                        datasets: [{
+                            data: [tasks.filter(t => t.status === 'pending').length, tasks.filter(t => t.status === 'progress').length, tasks.filter(t => t.status === 'complete').length],
+                            backgroundColor: [
+                                '#f59e0b',
+                                '#3b82f6',
+                                '#10b981'
+                            ],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            }
+            
+            const projectProgressCtx = document.getElementById('projectProgressChart');
+            if (projectProgressCtx) {
+                new Chart(projectProgressCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: projects.map(p => p.title),
+                        datasets: [{
+                            label: 'Progreso (%)',
+                            data: projects.map(p => p.progress),
+                            backgroundColor: projects.map(p => {
+                                if (p.status === 'complete') return '#10b981';
+                                if (p.status === 'progress') return '#3b82f6';
+                                return '#f59e0b';
+                            }),
+                            borderWidth: 0,
+                            borderRadius: 5
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 100,
+                                ticks: {
+                                    callback: function(value) {
+                                        return value + '%';
+                                    }
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+            }
+            populateUserGroups();
+        });
+    </script>
+</body>
+</html>
